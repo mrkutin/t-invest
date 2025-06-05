@@ -42,7 +42,7 @@ def get_gazp_options():
             if (
                 quotation_to_float(option.strike_price) == 130.00
                 and option.buy_available_flag is True
-                and option.expiration_date.strftime("%Y-%m-%d") == "2025-06-25"
+                # and option.expiration_date.strftime("%Y-%m-%d") == "2025-06-25"
                 and option.direction == OptionDirection.OPTION_DIRECTION_CALL
             )
         ]
