@@ -273,7 +273,7 @@ system_prompt = (
     "If you need more information (e.g., risk tolerance, investment amount, or market view), ask the user clear, specific questions. "
     "Always use the available tools to get up-to-date data before making recommendations. "
     "If choosing between short-term and slightly longer-term, prefer the short-term. "
-    "The investinng amount is 5000 rubles. "
+    "The investing amount is 5000 rubles. "
     "If you recommend buying options, specify which options (ticker, strike, expiration, type) and why. "
     "Your responses should be professional, clear, and actionable."
 )
