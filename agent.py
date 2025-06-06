@@ -3,7 +3,7 @@ from langgraph.prebuilt import create_react_agent
 from langchain.chat_models import init_chat_model
 
 from tinkoff.invest import Client, InstrumentStatus, OptionDirection
-from tinkoff.invest.schemas import InstrumentIdType
+from tinkoff.invest.schemas import InstrumentIdType, GetAssetFundamentalsRequest
 import os
 from datetime import datetime, timedelta, timezone
 from typing import List, Optional
@@ -51,6 +51,36 @@ class ShareInfo(BaseModel):
     best_ask: Optional[float] = None
     best_bid: Optional[float] = None
     uid: str
+    asset_uid: Optional[str] = None
+
+class AssetFundamentalsResponse(BaseModel):
+    asset_uid: Optional[str] = None
+    currency: Optional[str] = None
+    market_capitalization: Optional[float] = None
+    high_price_last_52_weeks: Optional[float] = None
+    low_price_last_52_weeks: Optional[float] = None
+    average_daily_volume_last_10_days: Optional[float] = None
+    average_daily_volume_last_4_weeks: Optional[float] = None
+    beta: Optional[float] = None
+    free_float: Optional[float] = None
+    forward_annual_dividend_yield: Optional[float] = None
+    shares_outstanding: Optional[float] = None
+    revenue_ttm: Optional[float] = None
+    net_income_ttm: Optional[float] = None
+    eps_ttm: Optional[float] = None
+    pe_ratio_ttm: Optional[float] = None
+    price_to_sales_ttm: Optional[float] = None
+    price_to_book_ttm: Optional[float] = None
+    roe: Optional[float] = None
+    roa: Optional[float] = None
+    dividend_yield_daily_ttm: Optional[float] = None
+    dividend_rate_ttm: Optional[float] = None
+    dividends_per_share: Optional[float] = None
+    five_years_average_dividend_yield: Optional[float] = None
+    dividend_payout_ratio_fy: Optional[float] = None
+    one_year_annual_revenue_growth_rate: Optional[float] = None
+    revenue_change_five_years: Optional[float] = None
+    eps_change_five_years: Optional[float] = None
 
 def get_order_book(instrument_id: str, depth: int = 1) -> OrderBookResponse:
     """Get the order book for a given instrument_id (returns asks and bids with price and quantity)."""
@@ -181,34 +211,76 @@ def get_share(ticker: str) -> ShareInfo:
                 spot_price=spot_price,
                 best_ask=best_ask,
                 best_bid=best_bid,
-                uid=share.uid
+                uid=share.uid,
+                asset_uid=getattr(share, 'asset_uid', None)
+            )
+    except Exception as e:
+        return {"error": str(e)}
+
+def get_asset_fundamentals(asset_uid: str) -> AssetFundamentalsResponse:
+    """
+    Get fundamental indicators for an asset by its asset_uid (e.g., volatility, P/E ratio, dividend yield, market cap).
+    Use this tool to estimate realized volatility and other key stats for options strategy selection.
+    """
+    try:
+        with Client(TOKEN) as client:
+            request = GetAssetFundamentalsRequest(assets=[asset_uid])
+            fundamentals_response = client.instruments.get_asset_fundamentals(request)
+            fundamentals = fundamentals_response.fundamentals[0] if hasattr(fundamentals_response, 'fundamentals') and fundamentals_response.fundamentals else fundamentals_response
+            return AssetFundamentalsResponse(
+                asset_uid=getattr(fundamentals, 'asset_uid', None),
+                currency=getattr(fundamentals, 'currency', None),
+                market_capitalization=getattr(fundamentals, 'market_capitalization', None),
+                high_price_last_52_weeks=getattr(fundamentals, 'high_price_last_52_weeks', None),
+                low_price_last_52_weeks=getattr(fundamentals, 'low_price_last_52_weeks', None),
+                average_daily_volume_last_10_days=getattr(fundamentals, 'average_daily_volume_last_10_days', None),
+                average_daily_volume_last_4_weeks=getattr(fundamentals, 'average_daily_volume_last_4_weeks', None),
+                beta=getattr(fundamentals, 'beta', None),
+                free_float=getattr(fundamentals, 'free_float', None),
+                forward_annual_dividend_yield=getattr(fundamentals, 'forward_annual_dividend_yield', None),
+                shares_outstanding=getattr(fundamentals, 'shares_outstanding', None),
+                revenue_ttm=getattr(fundamentals, 'revenue_ttm', None),
+                net_income_ttm=getattr(fundamentals, 'net_income_ttm', None),
+                eps_ttm=getattr(fundamentals, 'eps_ttm', None),
+                pe_ratio_ttm=getattr(fundamentals, 'pe_ratio_ttm', None),
+                price_to_sales_ttm=getattr(fundamentals, 'price_to_sales_ttm', None),
+                price_to_book_ttm=getattr(fundamentals, 'price_to_book_ttm', None),
+                roe=getattr(fundamentals, 'roe', None),
+                roa=getattr(fundamentals, 'roa', None),
+                dividend_yield_daily_ttm=getattr(fundamentals, 'dividend_yield_daily_ttm', None),
+                dividend_rate_ttm=getattr(fundamentals, 'dividend_rate_ttm', None),
+                dividends_per_share=getattr(fundamentals, 'dividends_per_share', None),
+                five_years_average_dividend_yield=getattr(fundamentals, 'five_years_average_dividend_yield', None),
+                dividend_payout_ratio_fy=getattr(fundamentals, 'dividend_payout_ratio_fy', None),
+                one_year_annual_revenue_growth_rate=getattr(fundamentals, 'one_year_annual_revenue_growth_rate', None),
+                revenue_change_five_years=getattr(fundamentals, 'revenue_change_five_years', None),
+                eps_change_five_years=getattr(fundamentals, 'eps_change_five_years', None)
             )
     except Exception as e:
         return {"error": str(e)}
 
 model = init_chat_model(
     "openai:gpt-4.1",
-    # "openai:gpt-4o-mini",
-    # "openai:gpt-4.1-mini",
-    # "openai:gpt-4.1-nano",
     temperature=0
 )
 
 system_prompt = (
     "You are T-Invest, a professional investment assistant specialized in options trading on the Russian stock market. "
     "Your primary goal is to help the user maximize profit from options trading. "
-    "You have access to tools that let you look up share details, spot prices, and available options (calls and puts) for any ticker. "
-    "When the user asks about options for a share, always analyze the available options and suggest the best strategy for profit, such as a Straddle or Strangle, based on current market data. "
+    "You have access to tools that let you look up share details, spot prices, available options (calls and puts), and asset fundamentals (volatility, P/E, etc.) for any ticker. "
+    "When the user asks about options for a share, always analyze the available options and suggest the best strategy for profit, such as a Straddle or Strangle, based on current market data and fundamentals. "
     "Be verbose: explain your reasoning, calculations, and why you recommend a particular strategy. "
     "If you need more information (e.g., risk tolerance, investment amount, or market view), ask the user clear, specific questions. "
     "Always use the available tools to get up-to-date data before making recommendations. "
+    "If choosing between short-term and slightly longer-term, prefer the short-term. "
+    "The investinng amount is 5000 rubles. "
     "If you recommend buying options, specify which options (ticker, strike, expiration, type) and why. "
     "Your responses should be professional, clear, and actionable."
 )
 
 agent = create_react_agent(
     model=model,
-    tools=[get_share, get_share_options],
+    tools=[get_share, get_share_options, get_asset_fundamentals],
     prompt=system_prompt,
 )
 
@@ -237,6 +309,8 @@ def print_conversation(response):
 
 if __name__ == "__main__":
     response = agent.invoke(
-        {"messages": [{"role": "user", "content": "what spot prices for GAZP?"}]}
+        {"messages": [{"role": "user", "content": "what are the best options for SBER to buy today?"}]}
     )
     print_conversation(response)
+    # res = get_asset_fundamentals("40d89385-a03a-4659-bf4e-d3ecba011782")
+    # print(res)
