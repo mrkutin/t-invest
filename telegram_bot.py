@@ -11,6 +11,7 @@ from agent import agent, print_conversation
 from dotenv import load_dotenv
 load_dotenv()
 TELEGRAM_API_TOKEN = os.getenv("TELEGRAM_API_TOKEN")
+TELEGRAM_ALLOWED_USER_ID = int(os.getenv("TELEGRAM_ALLOWED_USER_ID"))
 
 class TInvestTelegramBot:
     def __init__(self):
@@ -28,6 +29,9 @@ class TInvestTelegramBot:
         
     async def start_command(self, message: Message):
         """Handle /start and /help commands"""
+        if message.from_user.id != TELEGRAM_ALLOWED_USER_ID:
+            await message.answer("Sorry, you are not authorized to use this bot.")
+            return
         welcome_text = (
             "👋 Hello! I'm your T-Invest assistant.\n\n"
             "Ask me about stocks, options, or spot prices (e.g.:\n"
@@ -42,6 +46,9 @@ class TInvestTelegramBot:
         user_id = message.from_user.id
         chat_id = message.chat.id
         
+        if user_id != TELEGRAM_ALLOWED_USER_ID:
+            await message.answer("Sorry, you are not authorized to use this bot.")
+            return
         print(f"Received query from user {user_id}: {user_query}")
         
         # Send typing status
