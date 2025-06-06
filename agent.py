@@ -4,6 +4,7 @@ from langchain.chat_models import init_chat_model
 
 from dotenv import load_dotenv
 load_dotenv()
+TOKEN = os.getenv('T_INVEST_API_KEY')
 
 from tinkoff.invest import Client, InstrumentStatus, OptionDirection
 from tinkoff.invest.schemas import InstrumentIdType
@@ -16,13 +17,6 @@ def quotation_to_float(q):
     if q is None:
         return None
     return round(q.units + q.nano / 1e9, 2)
-
-def get_weather(city: str) -> str:  
-    """Get weather for a given city."""
-    return f"It's always sunny in {city}!"
-
-class WeatherResponse(BaseModel):
-    conditions: str
 
 class OptionInfo(BaseModel):
     name: str
@@ -45,9 +39,21 @@ class OrderBookResponse(BaseModel):
     asks: List[OrderBookEntry]
     bids: List[OrderBookEntry]
 
+class ShareInfo(BaseModel):
+    name: str
+    ticker: str
+    figi: str
+    isin: str
+    currency: str
+    lot: int
+    sector: str
+    spot_price: Optional[float] = None
+    best_ask: Optional[float] = None
+    best_bid: Optional[float] = None
+    uid: str
+
 def get_order_book(instrument_id: str, depth: int = 1) -> OrderBookResponse:
     """Get the order book for a given instrument_id (returns asks and bids with price and quantity)."""
-    TOKEN = os.getenv('T_INVEST_API_KEY')
     try:
         with Client(TOKEN) as client:
             ob = client.market_data.get_order_book(instrument_id=instrument_id, depth=depth)
@@ -63,7 +69,6 @@ def get_order_book(instrument_id: str, depth: int = 1) -> OrderBookResponse:
     except Exception as e:
         return {"error": str(e)}
 
-# --- NEW TOOL ---
 def is_option_eligible(option, spot_price, today):
     # Convert expiration date to datetime
     exp = option.expiration_date
@@ -87,10 +92,21 @@ def is_option_eligible(option, spot_price, today):
     )
 
 def get_share_options(ticker: str) -> ShareOptionsResponse:
-    """Get all available options for a given share ticker (e.g., 'GAZP'), filtered by availability, strike proximity, and expiration window."""
-    TOKEN = os.getenv('T_INVEST_API_KEY')
+    """
+    Get all available options for a given share ticker (e.g., 'GAZP').
+    Filters options to those that are available for buying and API trading, have a strike price within ±10% of the current spot price,
+    and have an expiration date within the next 90 days. For each option, returns best ask and bid prices from the order book.
+    Use this tool when you need to find liquid, near-the-money, and soon-to-expire options for a specific stock ticker.
+    """
     results = []
     try:
+        # Use get_share to get share details and spot price
+        share_info = get_share(ticker)
+        if isinstance(share_info, dict) and "error" in share_info:
+            return {"error": share_info["error"]}
+        spot_price = share_info.spot_price
+        uid = share_info.uid
+        # Now use API to get options for the share
         with Client(TOKEN) as client:
             share = client.instruments.share_by(
                 id=ticker,
@@ -99,8 +115,6 @@ def get_share_options(ticker: str) -> ShareOptionsResponse:
             ).instrument
             gazp_uid = share.asset_uid
             gazp_position_uid = share.position_uid
-            orderbook = client.market_data.get_order_book(instrument_id=share.uid, depth=1)
-            spot_price = quotation_to_float(orderbook.last_price) or quotation_to_float(orderbook.close_price)
             options = client.instruments.options_by(
                 basic_asset_uid=gazp_uid,
                 basic_asset_position_uid=gazp_position_uid
@@ -120,10 +134,10 @@ def get_share_options(ticker: str) -> ShareOptionsResponse:
                 direction_str = "CALL" if option.direction == OptionDirection.OPTION_DIRECTION_CALL else (
                     "PUT" if option.direction == OptionDirection.OPTION_DIRECTION_PUT else str(option.direction)
                 )
-                # Get order book for the option
-                ob = client.market_data.get_order_book(instrument_id=option.uid, depth=1)
-                best_ask = quotation_to_float(ob.asks[0].price) if ob.asks else None
-                best_bid = quotation_to_float(ob.bids[0].price) if ob.bids else None
+                # Use get_order_book for the option
+                ob = get_order_book(option.uid, depth=1)
+                best_ask = ob.asks[0].price if ob.asks else None
+                best_bid = ob.bids[0].price if ob.bids else None
                 results.append(OptionInfo(
                     name=option.name,
                     ticker=option.ticker,
@@ -141,13 +155,59 @@ def get_share_options(ticker: str) -> ShareOptionsResponse:
         return {"error": str(e)}
     return ShareOptionsResponse(options=results)
 
+def get_share(ticker: str) -> ShareInfo:
+    """
+    Get detailed information about a share (stock) by its ticker (e.g., 'GAZP').
+    Returns the share's name, ticker, FIGI, ISIN, currency, lot size, sector, unique identifier (uid),
+    and the most recent spot price, best ask, and best bid from the order book.
+    Use this tool when you need to look up a stock's details or get its current trading prices.
+    """
+    try:
+        with Client(TOKEN) as client:
+            share = client.instruments.share_by(
+                id=ticker,
+                id_type=InstrumentIdType.INSTRUMENT_ID_TYPE_TICKER,
+                class_code="TQBR"
+            ).instrument
+            ob = get_order_book(share.uid, depth=1)
+            spot_price = ob.asks[0].price if ob.asks else None
+            best_ask = ob.asks[0].price if ob.asks else None
+            best_bid = ob.bids[0].price if ob.bids else None
+            return ShareInfo(
+                name=share.name,
+                ticker=share.ticker,
+                figi=share.figi,
+                isin=share.isin,
+                currency=share.currency,
+                lot=share.lot,
+                sector=getattr(share, 'sector', ''),
+                spot_price=spot_price,
+                best_ask=best_ask,
+                best_bid=best_bid,
+                uid=share.uid
+            )
+    except Exception as e:
+        return {"error": str(e)}
+
+model = init_chat_model(
+    "openai:gpt-4.1",
+    # "openai:gpt-4o-mini",
+    # "openai:gpt-4.1-mini",
+    # "openai:gpt-4.1-nano",
+    temperature=0
+)
+
+agent = create_react_agent(
+    model=model,
+    tools=[get_share, get_share_options],
+)
+
 def print_conversation(response):
     print("\n--- Conversation Trace ---\n")
     for msg in response["messages"]:
         if msg.__class__.__name__ == "HumanMessage":
             print(f"User: {msg.content}")
         elif msg.__class__.__name__ == "AIMessage":
-            # If the AIMessage includes tool calls, show them
             tool_calls = msg.additional_kwargs.get("tool_calls", [])
             if tool_calls:
                 print("AI: (decides to use tool)")
@@ -160,29 +220,13 @@ def print_conversation(response):
         elif msg.__class__.__name__ == "ToolMessage":
             print(f"Tool [{msg.name}]: {msg.content}")
     print("\n--- Final Response ---\n")
-    # The last AIMessage is the final answer
     for msg in reversed(response["messages"]):
         if msg.__class__.__name__ == "AIMessage" and msg.content:
             print(f"AI: {msg.content}")
             break
 
-model = init_chat_model(
-    # "openai:gpt-4.1",
-    "openai:gpt-4o-mini",
-    # "openai:gpt-4.1-mini",
-    # "openai:gpt-4.1-nano",
-    temperature=0
-)
-
-agent = create_react_agent(
-    model=model,
-    tools=[get_share_options, get_order_book],
-    response_format=WeatherResponse  
-)
-
 response = agent.invoke(
-    {"messages": [{"role": "user", "content": "what options are available for GAZP?"}]}
+    {"messages": [{"role": "user", "content": "what spot prices for GAZP?"}]}
 )
-
 
 print_conversation(response)
