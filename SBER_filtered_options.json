@@ -1,0 +1,482 @@
+[
+  {
+    "name": "Сбер Банк PUT 320₽ 16.07",
+    "ticker": "SR320CS5",
+    "strike": 320.0,
+    "expiration": "2025-07-16",
+    "direction": "PUT",
+    "instrument_id": "d0da37de-20ff-4ffd-934a-3374a6074379",
+    "best_ask": null,
+    "best_bid": null
+  },
+  {
+    "name": "Сбер Банк CALL 330₽ 11.06",
+    "ticker": "SR330CF5B",
+    "strike": 330.0,
+    "expiration": "2025-06-11",
+    "direction": "CALL",
+    "instrument_id": "096bfd23-4307-4fcc-ae82-49367655f8e4",
+    "best_ask": 0.85,
+    "best_bid": 0.45
+  },
+  {
+    "name": "Сбер Банк CALL 290₽ 16.07",
+    "ticker": "SR290CG5",
+    "strike": 290.0,
+    "expiration": "2025-07-16",
+    "direction": "CALL",
+    "instrument_id": "3d2df670-938a-4e35-bca1-fc83fb49c1c1",
+    "best_ask": null,
+    "best_bid": 14.08
+  },
+  {
+    "name": "Сбер Банк CALL 330₽ 18.06",
+    "ticker": "SR330CF5",
+    "strike": 330.0,
+    "expiration": "2025-06-18",
+    "direction": "CALL",
+    "instrument_id": "f24bb2f0-223c-4007-b86c-c31cda11bba5",
+    "best_ask": 3.0,
+    "best_bid": 2.29
+  },
+  {
+    "name": "Сбер Банк PUT 290₽ 18.06",
+    "ticker": "SR290CR5",
+    "strike": 290.0,
+    "expiration": "2025-06-18",
+    "direction": "PUT",
+    "instrument_id": "ef2fd6a5-3d83-4afc-bc83-68cc0a734210",
+    "best_ask": 0.82,
+    "best_bid": 0.43
+  },
+  {
+    "name": "Сбер Банк PUT 310₽ 16.07",
+    "ticker": "SR310CS5",
+    "strike": 310.0,
+    "expiration": "2025-07-16",
+    "direction": "PUT",
+    "instrument_id": "02c8a360-07bf-4101-93c9-5aa5dc323f5d",
+    "best_ask": null,
+    "best_bid": null
+  },
+  {
+    "name": "Сбер Банк PUT 330₽ 16.07",
+    "ticker": "SR330CS5",
+    "strike": 330.0,
+    "expiration": "2025-07-16",
+    "direction": "PUT",
+    "instrument_id": "d6c2c686-e9da-4bc7-8f6a-0965c1d2ff0d",
+    "best_ask": null,
+    "best_bid": 0.03
+  },
+  {
+    "name": "Сбер Банк CALL 310₽ 25.06",
+    "ticker": "SR310CF5D",
+    "strike": 310.0,
+    "expiration": "2025-06-25",
+    "direction": "CALL",
+    "instrument_id": "30781095-123e-413e-96fd-a39922805d38",
+    "best_ask": 14.66,
+    "best_bid": 13.34
+  },
+  {
+    "name": "Сбер Банк CALL 320₽ 18.06",
+    "ticker": "SR320CF5",
+    "strike": 320.0,
+    "expiration": "2025-06-18",
+    "direction": "CALL",
+    "instrument_id": "4cad926d-0555-4b93-b200-a4710303faf7",
+    "best_ask": 6.51,
+    "best_bid": 5.2
+  },
+  {
+    "name": "Сбер Банк PUT 290₽ 25.06",
+    "ticker": "SR290CR5D",
+    "strike": 290.0,
+    "expiration": "2025-06-25",
+    "direction": "PUT",
+    "instrument_id": "f6a0b8d9-6155-476a-9095-4505f1f5d4da",
+    "best_ask": 1.5,
+    "best_bid": 1.09
+  },
+  {
+    "name": "Сбер Банк CALL 300₽ 25.06",
+    "ticker": "SR300CF5D",
+    "strike": 300.0,
+    "expiration": "2025-06-25",
+    "direction": "CALL",
+    "instrument_id": "a37ff334-d5f2-450a-a7bb-702879f74871",
+    "best_ask": 22.07,
+    "best_bid": 20.71
+  },
+  {
+    "name": "Сбер Банк PUT 320₽ 18.06",
+    "ticker": "SR320CR5",
+    "strike": 320.0,
+    "expiration": "2025-06-18",
+    "direction": "PUT",
+    "instrument_id": "5119d611-6852-4cc0-8330-7b6184aed95d",
+    "best_ask": 8.69,
+    "best_bid": 7.42
+  },
+  {
+    "name": "Сбер Банк CALL 330₽ 16.07",
+    "ticker": "SR330CG5",
+    "strike": 330.0,
+    "expiration": "2025-07-16",
+    "direction": "CALL",
+    "instrument_id": "8dd60305-7ec6-43ef-ae9e-4db5a6a9c5e9",
+    "best_ask": 21.94,
+    "best_bid": 0.01
+  },
+  {
+    "name": "Сбер Банк CALL 320₽ 11.06",
+    "ticker": "SR320CF5B",
+    "strike": 320.0,
+    "expiration": "2025-06-11",
+    "direction": "CALL",
+    "instrument_id": "5acf657f-c723-4d6e-bb69-1f7cf18de2a0",
+    "best_ask": 3.71,
+    "best_bid": 2.39
+  },
+  {
+    "name": "Сбер Банк CALL 320₽ 16.07",
+    "ticker": "SR320CG5",
+    "strike": 320.0,
+    "expiration": "2025-07-16",
+    "direction": "CALL",
+    "instrument_id": "9a846bd0-b242-46f6-a159-0629d423852f",
+    "best_ask": 21.45,
+    "best_bid": 11.0
+  },
+  {
+    "name": "Сбер Банк CALL 340₽ 16.07",
+    "ticker": "SR340CG5",
+    "strike": 340.0,
+    "expiration": "2025-07-16",
+    "direction": "CALL",
+    "instrument_id": "f9c70a42-4792-4270-b37f-705beeb6a8e4",
+    "best_ask": 21.94,
+    "best_bid": 0.01
+  },
+  {
+    "name": "Сбер Банк PUT 340₽ 11.06",
+    "ticker": "SR340CR5B",
+    "strike": 340.0,
+    "expiration": "2025-06-11",
+    "direction": "PUT",
+    "instrument_id": "41749a1c-a677-46eb-8e1c-a3eb182034ad",
+    "best_ask": 24.07,
+    "best_bid": 22.78
+  },
+  {
+    "name": "Сбер Банк CALL 340₽ 18.06",
+    "ticker": "SR340CF5",
+    "strike": 340.0,
+    "expiration": "2025-06-18",
+    "direction": "CALL",
+    "instrument_id": "c024f434-74a9-438b-abde-a5a60afde4ff",
+    "best_ask": 1.39,
+    "best_bid": 0.57
+  },
+  {
+    "name": "Сбер Банк PUT 340₽ 25.06",
+    "ticker": "SR340CR5D",
+    "strike": 340.0,
+    "expiration": "2025-06-25",
+    "direction": "PUT",
+    "instrument_id": "bbb41020-d44f-40a0-93a3-2f4fc296007e",
+    "best_ask": 23.36,
+    "best_bid": 22.05
+  },
+  {
+    "name": "Сбер Банк PUT 340₽ 18.06",
+    "ticker": "SR340CR5",
+    "strike": 340.0,
+    "expiration": "2025-06-18",
+    "direction": "PUT",
+    "instrument_id": "e8d1b908-350b-443b-9104-2450ca3ecd23",
+    "best_ask": 23.49,
+    "best_bid": 22.19
+  },
+  {
+    "name": "Сбер Банк PUT 310₽ 25.06",
+    "ticker": "SR310CR5D",
+    "strike": 310.0,
+    "expiration": "2025-06-25",
+    "direction": "PUT",
+    "instrument_id": "d5602dd0-0690-4566-8a87-ca74fd412866",
+    "best_ask": 5.3,
+    "best_bid": 4.59
+  },
+  {
+    "name": "Сбер Банк CALL 290₽ 11.06",
+    "ticker": "SR290CF5B",
+    "strike": 290.0,
+    "expiration": "2025-06-11",
+    "direction": "CALL",
+    "instrument_id": "1d4d3ae4-d286-4e82-a215-7ce50214e14e",
+    "best_ask": 27.52,
+    "best_bid": 25.86
+  },
+  {
+    "name": "Сбер Банк PUT 300₽ 25.06",
+    "ticker": "SR300CR5D",
+    "strike": 300.0,
+    "expiration": "2025-06-25",
+    "direction": "PUT",
+    "instrument_id": "45ed53af-9738-408d-809d-d97cf3a4242f",
+    "best_ask": 2.63,
+    "best_bid": 2.25
+  },
+  {
+    "name": "Сбер Банк CALL 310₽ 11.06",
+    "ticker": "SR310CF5B",
+    "strike": 310.0,
+    "expiration": "2025-06-11",
+    "direction": "CALL",
+    "instrument_id": "7c5bb648-8148-493f-a315-86df9a733e9a",
+    "best_ask": 8.56,
+    "best_bid": 7.9
+  },
+  {
+    "name": "Сбер Банк CALL 290₽ 18.06",
+    "ticker": "SR290CF5",
+    "strike": 290.0,
+    "expiration": "2025-06-18",
+    "direction": "CALL",
+    "instrument_id": "b6a9ea06-dd05-4199-bfbc-1aa96e423e03",
+    "best_ask": 28.7,
+    "best_bid": 27.04
+  },
+  {
+    "name": "Сбер Банк CALL 300₽ 11.06",
+    "ticker": "SR300CF5B",
+    "strike": 300.0,
+    "expiration": "2025-06-11",
+    "direction": "CALL",
+    "instrument_id": "37099816-99b7-4a8d-9ea5-b8c62710623f",
+    "best_ask": 17.67,
+    "best_bid": 16.46
+  },
+  {
+    "name": "Сбер Банк PUT 300₽ 16.07",
+    "ticker": "SR300CS5",
+    "strike": 300.0,
+    "expiration": "2025-07-16",
+    "direction": "PUT",
+    "instrument_id": "e24ab1d1-77fd-45c6-8b17-269bceee9915",
+    "best_ask": null,
+    "best_bid": null
+  },
+  {
+    "name": "Сбер Банк PUT 300₽ 11.06",
+    "ticker": "SR300CR5B",
+    "strike": 300.0,
+    "expiration": "2025-06-11",
+    "direction": "PUT",
+    "instrument_id": "b1c26d03-90bc-4b20-ab22-ea3dc93e75bc",
+    "best_ask": 0.71,
+    "best_bid": 0.55
+  },
+  {
+    "name": "Сбер Банк PUT 310₽ 18.06",
+    "ticker": "SR310CR5",
+    "strike": 310.0,
+    "expiration": "2025-06-18",
+    "direction": "PUT",
+    "instrument_id": "6b863528-f9c1-48f3-a77f-a953061b5cb3",
+    "best_ask": 4.55,
+    "best_bid": 3.66
+  },
+  {
+    "name": "Сбер Банк PUT 290₽ 16.07",
+    "ticker": "SR290CS5",
+    "strike": 290.0,
+    "expiration": "2025-07-16",
+    "direction": "PUT",
+    "instrument_id": "79459724-03d0-4514-8150-daf406d20ee7",
+    "best_ask": 6.5,
+    "best_bid": null
+  },
+  {
+    "name": "Сбер Банк CALL 330₽ 25.06",
+    "ticker": "SR330CF5D",
+    "strike": 330.0,
+    "expiration": "2025-06-25",
+    "direction": "CALL",
+    "instrument_id": "8a4a2187-f344-45b2-aa34-355f60b77b42",
+    "best_ask": 5.07,
+    "best_bid": 4.12
+  },
+  {
+    "name": "Сбер Банк CALL 290₽ 25.06",
+    "ticker": "SR290CF5D",
+    "strike": 290.0,
+    "expiration": "2025-06-25",
+    "direction": "CALL",
+    "instrument_id": "6852c359-b604-4aa7-867c-da1bcd5a1d6d",
+    "best_ask": 30.89,
+    "best_bid": 30.03
+  },
+  {
+    "name": "Сбер Банк CALL 340₽ 25.06",
+    "ticker": "SR340CF5D",
+    "strike": 340.0,
+    "expiration": "2025-06-25",
+    "direction": "CALL",
+    "instrument_id": "370fb2ad-ef29-475f-bab4-e5b0f3a39515",
+    "best_ask": 2.5,
+    "best_bid": 1.53
+  },
+  {
+    "name": "Сбер Банк CALL 300₽ 16.07",
+    "ticker": "SR300CG5",
+    "strike": 300.0,
+    "expiration": "2025-07-16",
+    "direction": "CALL",
+    "instrument_id": "467b03f6-1b07-4fb7-8242-03300eaf4edf",
+    "best_ask": null,
+    "best_bid": 10.66
+  },
+  {
+    "name": "Сбер Банк CALL 340₽ 11.06",
+    "ticker": "SR340CF5B",
+    "strike": 340.0,
+    "expiration": "2025-06-11",
+    "direction": "CALL",
+    "instrument_id": "504956fe-7ba6-45e1-af24-45fc2debe74c",
+    "best_ask": 0.57,
+    "best_bid": 0.38
+  },
+  {
+    "name": "Сбер Банк PUT 320₽ 11.06",
+    "ticker": "SR320CR5B",
+    "strike": 320.0,
+    "expiration": "2025-06-11",
+    "direction": "PUT",
+    "instrument_id": "4e8b6245-36a1-4e47-b3df-a521866f86a4",
+    "best_ask": 6.19,
+    "best_bid": 5.32
+  },
+  {
+    "name": "Сбер Банк CALL 310₽ 16.07",
+    "ticker": "SR310CG5",
+    "strike": 310.0,
+    "expiration": "2025-07-16",
+    "direction": "CALL",
+    "instrument_id": "66865a6d-9710-47c7-a9ac-dae37805145b",
+    "best_ask": 25.5,
+    "best_bid": 10.66
+  },
+  {
+    "name": "Сбер Банк PUT 340₽ 16.07",
+    "ticker": "SR340CS5",
+    "strike": 340.0,
+    "expiration": "2025-07-16",
+    "direction": "PUT",
+    "instrument_id": "97a0f506-c6ff-4006-bfc2-06651073d485",
+    "best_ask": null,
+    "best_bid": 4.53
+  },
+  {
+    "name": "Сбер Банк PUT 330₽ 25.06",
+    "ticker": "SR330CR5D",
+    "strike": 330.0,
+    "expiration": "2025-06-25",
+    "direction": "PUT",
+    "instrument_id": "d68442ba-5ce3-4ef4-9a07-c3d3de22c392",
+    "best_ask": 15.75,
+    "best_bid": 14.5
+  },
+  {
+    "name": "Сбер Банк CALL 300₽ 18.06",
+    "ticker": "SR300CF5",
+    "strike": 300.0,
+    "expiration": "2025-06-18",
+    "direction": "CALL",
+    "instrument_id": "b84e3726-bfc2-4a43-86f5-d9c707957545",
+    "best_ask": 19.79,
+    "best_bid": 18.81
+  },
+  {
+    "name": "Сбер Банк PUT 290₽ 11.06",
+    "ticker": "SR290CR5B",
+    "strike": 290.0,
+    "expiration": "2025-06-11",
+    "direction": "PUT",
+    "instrument_id": "9650738d-ee81-4f01-9ec7-8360127954b2",
+    "best_ask": 0.35,
+    "best_bid": 0.25
+  },
+  {
+    "name": "Сбер Банк PUT 300₽ 18.06",
+    "ticker": "SR300CR5",
+    "strike": 300.0,
+    "expiration": "2025-06-18",
+    "direction": "PUT",
+    "instrument_id": "7b3bf90e-db58-4360-b8b2-a71a875521a2",
+    "best_ask": 2.0,
+    "best_bid": 1.35
+  },
+  {
+    "name": "Сбер Банк PUT 330₽ 11.06",
+    "ticker": "SR330CR5B",
+    "strike": 330.0,
+    "expiration": "2025-06-11",
+    "direction": "PUT",
+    "instrument_id": "766bfe1c-cc92-4aec-94f0-8baeaba125d5",
+    "best_ask": 14.75,
+    "best_bid": 13.65
+  },
+  {
+    "name": "Сбер Банк PUT 330₽ 18.06",
+    "ticker": "SR330CR5",
+    "strike": 330.0,
+    "expiration": "2025-06-18",
+    "direction": "PUT",
+    "instrument_id": "993e28a6-1982-4920-a8f3-1c452309563e",
+    "best_ask": 14.88,
+    "best_bid": 13.92
+  },
+  {
+    "name": "Сбер Банк PUT 320₽ 25.06",
+    "ticker": "SR320CR5D",
+    "strike": 320.0,
+    "expiration": "2025-06-25",
+    "direction": "PUT",
+    "instrument_id": "274963c5-b58d-41d9-9699-fb656294f1bf",
+    "best_ask": 9.36,
+    "best_bid": 8.5
+  },
+  {
+    "name": "Сбер Банк CALL 310₽ 18.06",
+    "ticker": "SR310CF5",
+    "strike": 310.0,
+    "expiration": "2025-06-18",
+    "direction": "CALL",
+    "instrument_id": "0e6403b4-02c5-4110-bced-ac895258cc46",
+    "best_ask": 11.77,
+    "best_bid": 11.03
+  },
+  {
+    "name": "Сбер Банк CALL 320₽ 25.06",
+    "ticker": "SR320CF5D",
+    "strike": 320.0,
+    "expiration": "2025-06-25",
+    "direction": "CALL",
+    "instrument_id": "3684d6a8-81d0-4ba5-a6f7-87959038fed1",
+    "best_ask": 8.75,
+    "best_bid": 7.68
+  },
+  {
+    "name": "Сбер Банк PUT 310₽ 11.06",
+    "ticker": "SR310CR5B",
+    "strike": 310.0,
+    "expiration": "2025-06-11",
+    "direction": "PUT",
+    "instrument_id": "3ee83496-e247-4ffd-bc56-7e7a0c270901",
+    "best_ask": 2.34,
+    "best_bid": 2.04
+  }
+]

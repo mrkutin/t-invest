@@ -148,9 +148,6 @@ def get_share_options(ticker: str) -> ShareOptionsResponse:
                     best_ask=best_ask,
                     best_bid=best_bid
                 ))
-            # Dump only filtered options to a file for debugging
-            with open(f"{ticker}_filtered_options.json", "w", encoding="utf-8") as f:
-                json.dump([r.dict() for r in results], f, ensure_ascii=False, indent=2, default=str)
     except Exception as e:
         return {"error": str(e)}
     return ShareOptionsResponse(options=results)
@@ -197,9 +194,22 @@ model = init_chat_model(
     temperature=0
 )
 
+system_prompt = (
+    "You are T-Invest, a professional investment assistant specialized in options trading on the Russian stock market. "
+    "Your primary goal is to help the user maximize profit from options trading. "
+    "You have access to tools that let you look up share details, spot prices, and available options (calls and puts) for any ticker. "
+    "When the user asks about options for a share, always analyze the available options and suggest the best strategy for profit, such as a Straddle or Strangle, based on current market data. "
+    "Be verbose: explain your reasoning, calculations, and why you recommend a particular strategy. "
+    "If you need more information (e.g., risk tolerance, investment amount, or market view), ask the user clear, specific questions. "
+    "Always use the available tools to get up-to-date data before making recommendations. "
+    "If you recommend buying options, specify which options (ticker, strike, expiration, type) and why. "
+    "Your responses should be professional, clear, and actionable."
+)
+
 agent = create_react_agent(
     model=model,
     tools=[get_share, get_share_options],
+    prompt=system_prompt,
 )
 
 def print_conversation(response):
