@@ -1,0 +1,402 @@
+[
+  {
+    "name": "Газпром CALL 130₽ 11.06",
+    "ticker": "GZ130CF5B",
+    "strike": 130.0,
+    "expiration": "2025-06-11",
+    "direction": "CALL",
+    "instrument_id": "07e8d754-0c42-4cca-b901-cdbe0adeddd8",
+    "best_ask": 3.04,
+    "best_bid": 3.0
+  },
+  {
+    "name": "Газпром CALL 120₽ 25.06",
+    "ticker": "GZ120CF5D",
+    "strike": 120.0,
+    "expiration": "2025-06-25",
+    "direction": "CALL",
+    "instrument_id": "f9a77c62-ca0d-41c0-a282-15a83bfb1707",
+    "best_ask": 12.9,
+    "best_bid": 12.42
+  },
+  {
+    "name": "Газпром CALL 125₽ 16.07",
+    "ticker": "GZ125CG5",
+    "strike": 125.0,
+    "expiration": "2025-07-16",
+    "direction": "CALL",
+    "instrument_id": "870a8da2-5a7f-4e24-910d-ba743a73ea43",
+    "best_ask": null,
+    "best_bid": null
+  },
+  {
+    "name": "Газпром PUT 140₽ 18.06",
+    "ticker": "GZ140CR5",
+    "strike": 140.0,
+    "expiration": "2025-06-18",
+    "direction": "PUT",
+    "instrument_id": "21e0a25d-91f4-45da-bbed-2ca40faec640",
+    "best_ask": 10.67,
+    "best_bid": 10.4
+  },
+  {
+    "name": "Газпром CALL 130₽ 25.06",
+    "ticker": "GZ130CF5D",
+    "strike": 130.0,
+    "expiration": "2025-06-25",
+    "direction": "CALL",
+    "instrument_id": "f1e56aa6-5a4d-46d2-9e46-d679e49e4521",
+    "best_ask": 6.07,
+    "best_bid": 5.66
+  },
+  {
+    "name": "Газпром CALL 130₽ 16.07",
+    "ticker": "GZ130CG5",
+    "strike": 130.0,
+    "expiration": "2025-07-16",
+    "direction": "CALL",
+    "instrument_id": "b507b0ee-0a6e-40c8-b70e-9e903995159c",
+    "best_ask": null,
+    "best_bid": null
+  },
+  {
+    "name": "Газпром PUT 130₽ 11.06",
+    "ticker": "GZ130CR5B",
+    "strike": 130.0,
+    "expiration": "2025-06-11",
+    "direction": "PUT",
+    "instrument_id": "a59d7d5b-67f3-49e6-b577-fc4768d5e176",
+    "best_ask": 2.94,
+    "best_bid": 2.57
+  },
+  {
+    "name": "Газпром PUT 125₽ 25.06",
+    "ticker": "GZ125CR5D",
+    "strike": 125.0,
+    "expiration": "2025-06-25",
+    "direction": "PUT",
+    "instrument_id": "94f697eb-ac89-4e24-b9f9-4aa6fa503819",
+    "best_ask": 2.75,
+    "best_bid": 2.6
+  },
+  {
+    "name": "Газпром CALL 135₽ 11.06",
+    "ticker": "GZ135CF5B",
+    "strike": 135.0,
+    "expiration": "2025-06-11",
+    "direction": "CALL",
+    "instrument_id": "a9b8287d-be10-482f-9ca9-e5556f8a20c4",
+    "best_ask": 1.21,
+    "best_bid": 1.15
+  },
+  {
+    "name": "Газпром CALL 135₽ 25.06",
+    "ticker": "GZ135CF5D",
+    "strike": 135.0,
+    "expiration": "2025-06-25",
+    "direction": "CALL",
+    "instrument_id": "42c96920-b35c-4887-aedb-ca8bad849acb",
+    "best_ask": 3.78,
+    "best_bid": 3.5
+  },
+  {
+    "name": "Газпром CALL 135₽ 16.07",
+    "ticker": "GZ135CG5",
+    "strike": 135.0,
+    "expiration": "2025-07-16",
+    "direction": "CALL",
+    "instrument_id": "9098386b-01fc-4ec5-b93c-9e49aa761e26",
+    "best_ask": null,
+    "best_bid": null
+  },
+  {
+    "name": "Газпром CALL 135₽ 18.06",
+    "ticker": "GZ135CF5",
+    "strike": 135.0,
+    "expiration": "2025-06-18",
+    "direction": "CALL",
+    "instrument_id": "5453817c-ffbb-4789-bc45-4f446a75400f",
+    "best_ask": 2.63,
+    "best_bid": 2.5
+  },
+  {
+    "name": "Газпром CALL 120₽ 11.06",
+    "ticker": "GZ120CF5B",
+    "strike": 120.0,
+    "expiration": "2025-06-11",
+    "direction": "CALL",
+    "instrument_id": "13fcebfe-94f2-4111-8b97-3e12c204b858",
+    "best_ask": 10.61,
+    "best_bid": 10.4
+  },
+  {
+    "name": "Газпром PUT 120₽ 16.07",
+    "ticker": "GZ120CS5",
+    "strike": 120.0,
+    "expiration": "2025-07-16",
+    "direction": "PUT",
+    "instrument_id": "e1124587-b2d1-47b9-9a5d-2f9118a7a942",
+    "best_ask": 20.52,
+    "best_bid": null
+  },
+  {
+    "name": "Газпром PUT 135₽ 16.07",
+    "ticker": "GZ135CS5",
+    "strike": 135.0,
+    "expiration": "2025-07-16",
+    "direction": "PUT",
+    "instrument_id": "a5d48051-7bc2-46e3-9033-b16b156c6f56",
+    "best_ask": 20.52,
+    "best_bid": null
+  },
+  {
+    "name": "Газпром CALL 120₽ 16.07",
+    "ticker": "GZ120CG5",
+    "strike": 120.0,
+    "expiration": "2025-07-16",
+    "direction": "CALL",
+    "instrument_id": "505f1383-d4fa-482f-9d1b-254762d08e48",
+    "best_ask": null,
+    "best_bid": null
+  },
+  {
+    "name": "Газпром CALL 140₽ 16.07",
+    "ticker": "GZ140CG5",
+    "strike": 140.0,
+    "expiration": "2025-07-16",
+    "direction": "CALL",
+    "instrument_id": "caec6b3a-7116-4cbe-8596-959307d75ac1",
+    "best_ask": null,
+    "best_bid": null
+  },
+  {
+    "name": "Газпром PUT 125₽ 11.06",
+    "ticker": "GZ125CR5B",
+    "strike": 125.0,
+    "expiration": "2025-06-11",
+    "direction": "PUT",
+    "instrument_id": "0bae04b5-1f35-4f81-b4dd-f8582623c0bf",
+    "best_ask": 1.26,
+    "best_bid": 1.1
+  },
+  {
+    "name": "Газпром PUT 135₽ 11.06",
+    "ticker": "GZ135CR5B",
+    "strike": 135.0,
+    "expiration": "2025-06-11",
+    "direction": "PUT",
+    "instrument_id": "89a72cc4-78a4-4273-810d-04eb4bba5aa5",
+    "best_ask": 6.06,
+    "best_bid": 5.84
+  },
+  {
+    "name": "Газпром CALL 140₽ 25.06",
+    "ticker": "GZ140CF5D",
+    "strike": 140.0,
+    "expiration": "2025-06-25",
+    "direction": "CALL",
+    "instrument_id": "dd01babb-d6b1-4d94-bef4-222ff19b7c91",
+    "best_ask": 2.23,
+    "best_bid": 1.71
+  },
+  {
+    "name": "Газпром PUT 135₽ 18.06",
+    "ticker": "GZ135CR5",
+    "strike": 135.0,
+    "expiration": "2025-06-18",
+    "direction": "PUT",
+    "instrument_id": "acd6f23a-571d-4674-b019-f11dbae86f7f",
+    "best_ask": 6.91,
+    "best_bid": 6.56
+  },
+  {
+    "name": "Газпром CALL 125₽ 25.06",
+    "ticker": "GZ125CF5D",
+    "strike": 125.0,
+    "expiration": "2025-06-25",
+    "direction": "CALL",
+    "instrument_id": "f25aea0d-e779-4122-a655-f524fbd2d9ec",
+    "best_ask": 9.23,
+    "best_bid": 8.69
+  },
+  {
+    "name": "Газпром PUT 120₽ 11.06",
+    "ticker": "GZ120CR5B",
+    "strike": 120.0,
+    "expiration": "2025-06-11",
+    "direction": "PUT",
+    "instrument_id": "74131c53-71ba-4f03-ac22-025ce2decae7",
+    "best_ask": 0.56,
+    "best_bid": 0.5
+  },
+  {
+    "name": "Газпром CALL 125₽ 11.06",
+    "ticker": "GZ125CF5B",
+    "strike": 125.0,
+    "expiration": "2025-06-11",
+    "direction": "CALL",
+    "instrument_id": "a09a363b-bdc7-476c-b2eb-5b8385640a3d",
+    "best_ask": 6.3,
+    "best_bid": 6.11
+  },
+  {
+    "name": "Газпром PUT 130₽ 18.06",
+    "ticker": "GZ130CR5",
+    "strike": 130.0,
+    "expiration": "2025-06-18",
+    "direction": "PUT",
+    "instrument_id": "6d145a90-b1c5-4527-9b91-36fd10a0db0c",
+    "best_ask": 4.05,
+    "best_bid": 3.82
+  },
+  {
+    "name": "Газпром PUT 125₽ 16.07",
+    "ticker": "GZ125CS5",
+    "strike": 125.0,
+    "expiration": "2025-07-16",
+    "direction": "PUT",
+    "instrument_id": "50f666a6-2afd-4689-9d0b-c8d477f34f33",
+    "best_ask": 20.52,
+    "best_bid": null
+  },
+  {
+    "name": "Газпром CALL 125₽ 18.06",
+    "ticker": "GZ125CF5",
+    "strike": 125.0,
+    "expiration": "2025-06-18",
+    "direction": "CALL",
+    "instrument_id": "ec897034-8a2e-4d81-aa69-b93043de8efe",
+    "best_ask": 8.03,
+    "best_bid": 7.89
+  },
+  {
+    "name": "Газпром PUT 120₽ 25.06",
+    "ticker": "GZ120CR5D",
+    "strike": 120.0,
+    "expiration": "2025-06-25",
+    "direction": "PUT",
+    "instrument_id": "6083b360-c787-4d07-abb8-76ad367380da",
+    "best_ask": 1.56,
+    "best_bid": 1.46
+  },
+  {
+    "name": "Газпром CALL 120₽ 18.06",
+    "ticker": "GZ120CF5",
+    "strike": 120.0,
+    "expiration": "2025-06-18",
+    "direction": "CALL",
+    "instrument_id": "8409863c-db48-45f0-a8ed-a5e734916ac4",
+    "best_ask": 11.86,
+    "best_bid": 11.62
+  },
+  {
+    "name": "Газпром PUT 140₽ 16.07",
+    "ticker": "GZ140CS5",
+    "strike": 140.0,
+    "expiration": "2025-07-16",
+    "direction": "PUT",
+    "instrument_id": "388d2b62-0588-43ab-946e-9ddb761fb06e",
+    "best_ask": 20.05,
+    "best_bid": null
+  },
+  {
+    "name": "Газпром PUT 120₽ 18.06",
+    "ticker": "GZ120CR5",
+    "strike": 120.0,
+    "expiration": "2025-06-18",
+    "direction": "PUT",
+    "instrument_id": "52070773-ec09-4906-a980-2c88d0a0bc43",
+    "best_ask": 1.28,
+    "best_bid": 0.99
+  },
+  {
+    "name": "Газпром PUT 130₽ 16.07",
+    "ticker": "GZ130CS5",
+    "strike": 130.0,
+    "expiration": "2025-07-16",
+    "direction": "PUT",
+    "instrument_id": "0cddb491-9019-4173-bcb2-ffd3894a06e3",
+    "best_ask": 20.52,
+    "best_bid": null
+  },
+  {
+    "name": "Газпром PUT 140₽ 11.06",
+    "ticker": "GZ140CR5B",
+    "strike": 140.0,
+    "expiration": "2025-06-11",
+    "direction": "PUT",
+    "instrument_id": "3c80bf57-78cc-4842-90e3-1038607b9584",
+    "best_ask": 10.35,
+    "best_bid": 10.18
+  },
+  {
+    "name": "Газпром CALL 130₽ 18.06",
+    "ticker": "GZ130CF5",
+    "strike": 130.0,
+    "expiration": "2025-06-18",
+    "direction": "CALL",
+    "instrument_id": "563d91f0-ff69-4f8a-9aa9-d9706809ad8d",
+    "best_ask": 4.79,
+    "best_bid": 4.52
+  },
+  {
+    "name": "Газпром PUT 135₽ 25.06",
+    "ticker": "GZ135CR5D",
+    "strike": 135.0,
+    "expiration": "2025-06-25",
+    "direction": "PUT",
+    "instrument_id": "3849e243-9998-465d-bf7c-3c5a7be2e8d0",
+    "best_ask": 7.57,
+    "best_bid": 7.07
+  },
+  {
+    "name": "Газпром PUT 140₽ 25.06",
+    "ticker": "GZ140CR5D",
+    "strike": 140.0,
+    "expiration": "2025-06-25",
+    "direction": "PUT",
+    "instrument_id": "40bace25-960e-448c-a104-bcc92f6a2697",
+    "best_ask": 10.91,
+    "best_bid": 10.48
+  },
+  {
+    "name": "Газпром PUT 130₽ 25.06",
+    "ticker": "GZ130CR5D",
+    "strike": 130.0,
+    "expiration": "2025-06-25",
+    "direction": "PUT",
+    "instrument_id": "e4b148a9-6dcb-4a47-ab6e-c1eeaf973245",
+    "best_ask": 4.66,
+    "best_bid": 4.44
+  },
+  {
+    "name": "Газпром PUT 125₽ 18.06",
+    "ticker": "GZ125CR5",
+    "strike": 125.0,
+    "expiration": "2025-06-18",
+    "direction": "PUT",
+    "instrument_id": "da34b442-c22d-4ce5-bb19-f2cf6e4da873",
+    "best_ask": 2.34,
+    "best_bid": 2.06
+  },
+  {
+    "name": "Газпром CALL 140₽ 18.06",
+    "ticker": "GZ140CF5",
+    "strike": 140.0,
+    "expiration": "2025-06-18",
+    "direction": "CALL",
+    "instrument_id": "64c00d40-7dc5-4578-8c38-88e5487e6267",
+    "best_ask": 1.34,
+    "best_bid": 1.03
+  },
+  {
+    "name": "Газпром CALL 140₽ 11.06",
+    "ticker": "GZ140CF5B",
+    "strike": 140.0,
+    "expiration": "2025-06-11",
+    "direction": "CALL",
+    "instrument_id": "1cfa47e0-35e0-4a9b-94ce-1c3eb38d2ed6",
+    "best_ask": 0.66,
+    "best_bid": 0.45
+  }
+]
