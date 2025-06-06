@@ -1,10 +1,10 @@
 from tinkoff.invest import Client, InstrumentStatus, OptionDirection
 from tinkoff.invest.schemas import InstrumentIdType
-from dotenv import load_dotenv
 import os
 from datetime import datetime, timedelta, timezone
 
-load_dotenv()
+# from dotenv import load_dotenv
+# load_dotenv()
 TOKEN = os.getenv('TOKEN')
 
 def quotation_to_float(q):

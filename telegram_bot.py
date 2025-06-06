@@ -1,0 +1,83 @@
+import os
+import asyncio
+
+from aiogram import Bot, Dispatcher, types
+from aiogram.filters import Command
+from aiogram.types import Message
+from aiogram.fsm.storage.memory import MemoryStorage
+from logging import getLogger
+from agent import agent, print_conversation
+
+from dotenv import load_dotenv
+load_dotenv()
+TELEGRAM_API_TOKEN = os.getenv("TELEGRAM_API_TOKEN")
+
+class TInvestTelegramBot:
+    def __init__(self):
+        self.bot = Bot(token=TELEGRAM_API_TOKEN)
+        self.storage = MemoryStorage()
+        self.dp = Dispatcher(storage=self.storage)
+        
+        self._register_handlers()
+        print("T-Invest Telegram bot initialized")
+        
+    def _register_handlers(self):
+        """Register message handlers"""
+        self.dp.message.register(self.start_command, Command(commands=["start", "help"]))
+        self.dp.message.register(self.process_message)
+        
+    async def start_command(self, message: Message):
+        """Handle /start and /help commands"""
+        welcome_text = (
+            "👋 Hello! I'm your T-Invest assistant.\n\n"
+            "Ask me about stocks, options, or spot prices (e.g.:\n"
+            "- What options are available for GAZP?\n"
+            "- What spot prices for SBER?)"
+        )
+        await message.answer(welcome_text)
+        
+    async def process_message(self, message: types.Message):
+        """Process user messages and provide investment analysis"""
+        user_query = message.text
+        user_id = message.from_user.id
+        chat_id = message.chat.id
+        
+        print(f"Received query from user {user_id}: {user_query}")
+        
+        # Send typing status
+        await self.bot.send_chat_action(chat_id=chat_id, action="typing")
+        
+        try:
+            # First, let user know we're working on it
+            await message.answer("Processing your investment query, please wait...")
+            
+            # Pass the user's query to the agent
+            response = agent.invoke({"messages": [{"role": "user", "content": user_query}]})
+            
+            # Optionally print the conversation for debugging
+            print_conversation(response)
+            
+            # Get the agent's final answer
+            final_answer = None
+            for msg in reversed(response["messages"]):
+                if msg.__class__.__name__ == "AIMessage" and msg.content:
+                    final_answer = msg.content
+                    break
+            
+            if final_answer:
+                await message.answer(final_answer)
+            else:
+                await message.answer("Sorry, I couldn't find an answer to your question.")
+
+        except Exception as e:
+            print(f"Error processing message: {e}")
+            await message.answer("I encountered an error while processing your request. Please try again later.")
+    
+    async def start_polling(self):
+        """Start the bot"""
+        print("Starting the T-Invest Telegram bot")
+        await self.dp.start_polling(self.bot)
+
+if __name__ == "__main__":
+    bot = TInvestTelegramBot()
+    asyncio.run(bot.start_polling())

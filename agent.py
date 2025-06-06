@@ -2,16 +2,16 @@ from pydantic import BaseModel
 from langgraph.prebuilt import create_react_agent
 from langchain.chat_models import init_chat_model
 
-from dotenv import load_dotenv
-load_dotenv()
-TOKEN = os.getenv('T_INVEST_API_KEY')
-
 from tinkoff.invest import Client, InstrumentStatus, OptionDirection
 from tinkoff.invest.schemas import InstrumentIdType
 import os
 from datetime import datetime, timedelta, timezone
 from typing import List, Optional
 import json
+
+from dotenv import load_dotenv
+load_dotenv()
+TOKEN = os.getenv('T_INVEST_API_KEY')
 
 def quotation_to_float(q):
     if q is None:
@@ -225,8 +225,8 @@ def print_conversation(response):
             print(f"AI: {msg.content}")
             break
 
-response = agent.invoke(
-    {"messages": [{"role": "user", "content": "what spot prices for GAZP?"}]}
-)
-
-print_conversation(response)
+if __name__ == "__main__":
+    response = agent.invoke(
+        {"messages": [{"role": "user", "content": "what spot prices for GAZP?"}]}
+    )
+    print_conversation(response)
