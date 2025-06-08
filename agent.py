@@ -25,6 +25,7 @@ class OptionInfo(BaseModel):
     expiration: str
     direction: str
     instrument_id: str
+    lot: int = 1  # contract size, default to 1 if missing
     best_ask: Optional[float] = None
     best_bid: Optional[float] = None
 
@@ -168,6 +169,7 @@ def get_share_options(asset_uid: str, position_uid: str, spot_price: float) -> S
                 ob = get_order_book(option.uid, depth=1)
                 best_ask = ob.asks[0].price if ob.asks else None
                 best_bid = ob.bids[0].price if ob.bids else None
+                lot = getattr(option, 'lot', 1) or 1
                 results.append(OptionInfo(
                     name=option.name,
                     ticker=option.ticker,
@@ -175,6 +177,7 @@ def get_share_options(asset_uid: str, position_uid: str, spot_price: float) -> S
                     expiration=exp.strftime("%Y-%m-%d") if exp else None,
                     direction=direction_str,
                     instrument_id=option.uid,
+                    lot=lot,
                     best_ask=best_ask,
                     best_bid=best_bid
                 ))
@@ -320,7 +323,7 @@ system_prompt = (
     "Use this to analyze the stock's trend, realized volatility, and key price levels. Do not proceed until this is complete. "
 
     "Step 2. Load available options for the stock using get_share_options. Assume the list is already pre-filtered in code. "
-    "You MUST call get_candles for each option (from the filtered list) using the last 2 months of data (UTC), with daily or 5–30 minute intervals depending on time to expiry. "
+    "You ALWAYS MUST call get_candles for each option (from the filtered list) using the last 2 months of data (UTC), with daily or 5–30 minute intervals depending on time to expiry. "
     "Use option's instrument_id as an input parameter."
 
     "Step 3. Estimate realized volatility of the stock using historical price returns. "
@@ -334,15 +337,16 @@ system_prompt = (
     "Always justify your strategy selection using these metrics and the current market setup. "
     "Prefer short-term options with good liquidity and narrow bid/ask spreads. Avoid options with spread above 10%. "
     "When calling get_candles for an option, always use the option's instrument_id (UID), not the ticker. The ticker is for display only; instrument_id is required for all API calls and candles."
+    "When calculating the total cost for buying options, always use the contract size from the 'lot' field in the option data (OptionInfo.lot). The total cost is: premium × lot × number of contracts. Always display the calculation explicitly in your recommendation, and show the lot value in the output."
 
     "Step 5. For the selected strategy, simulate breakeven points and profit/loss profile using the option premiums. "
     "If appropriate, simulate expected value using Monte Carlo price paths or historical return distributions. "
-    "Ensure the number of contracts fits within the user's budget (premium × 100 × quantity ≤ 5000 rubles). "
+    "Ensure the number of contracts fits within the user's budget (premium × lot × quantity ≤ 5000 rubles). "
 
     "Step 6. Output a professional, structured recommendation including:"
     "- Strategy name and rationale"
-    "- Option details: ticker, strike, expiry, type, premium"
-    "- Number of contracts to buy and total cost"
+    "- Option details: ticker, strike, expiry, type, premium, contract size (lot)"
+    "- Number of contracts to buy and total cost (show calculation)"
     "- Breakeven prices and max loss"
     "- Summary of why this trade is suitable in current conditions"
 
@@ -397,6 +401,6 @@ if __name__ == "__main__":
 
     # Uncomment to run the agent example:
     response = agent.invoke(
-        {"messages": [{"role": "user", "content": "what are the best options for SBER to buy today?"}]}
+        {"messages": [{"role": "user", "content": "what are the best options for GAZP to buy today?"}]}
     )
     print_conversation(response)
