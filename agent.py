@@ -134,23 +134,16 @@ def is_option_eligible(option, spot_price, today):
         and today < exp < today + timedelta(days=90)
     )
 
-def get_share_options(ticker: str) -> ShareOptionsResponse:
+def get_share_options(asset_uid: str, position_uid: str, spot_price: float) -> ShareOptionsResponse:
     """
-    Get all available options for a given share ticker (e.g., 'GAZP').
+    Get all available options for a given share by asset_uid and position_uid, 
+      spot_price: float - the current spot price of the share (required for filtering)
     Filters options to those that are available for buying and API trading, have a strike price within ±10% of the current spot price,
     and have an expiration date within the next 90 days. For each option, returns best ask and bid prices from the order book.
-    Use this tool when you need to find liquid, near-the-money, and soon-to-expire options for a specific stock ticker.
+    Use this tool when you need to find liquid, near-the-money, and soon-to-expire options for a specific stock.
     """
     results = []
     try:
-        # Use get_share to get share details and spot price
-        share_info = get_share(ticker)
-        if isinstance(share_info, dict) and "error" in share_info:
-            return {"error": share_info["error"]}
-        spot_price = share_info.spot_price
-        asset_uid = share_info.asset_uid
-        position_uid = share_info.position_uid
-        # Use API to get options for the share
         with Client(TOKEN) as client:
             options = client.instruments.options_by(
                 basic_asset_uid=asset_uid,
