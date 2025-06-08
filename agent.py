@@ -312,6 +312,7 @@ system_prompt = (
     "When analyzing or making recommendations, you can and should load historical candles for both the stock (last 6 months, from today minus 6 months to today, UTC) "
     "and relevant options (last 2 months, UTC) to inform your analysis, unless the user specifies a different period. "
     "Always use UTC for date calculations. "
+    "After you successfully load options with get_share_options, you must call get_candles for each option's instrument_id to fetch its historical candles (using the last 2 months, UTC, unless the user specifies otherwise). "
     "When the user asks about options for a share, always analyze the available options and suggest the best strategy for profit, such as a Straddle or Strangle, based on current market data and fundamentals. "
     "Be verbose: explain your reasoning, calculations, and why you recommend a particular strategy. "
     "If you need more information (e.g., risk tolerance, investment amount, or market view), ask the user clear, specific questions. "
