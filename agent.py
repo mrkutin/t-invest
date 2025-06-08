@@ -52,6 +52,7 @@ class ShareInfo(BaseModel):
     best_bid: Optional[float] = None
     uid: str
     asset_uid: Optional[str] = None
+    position_uid: Optional[str] = None
 
 class AssetFundamentalsResponse(BaseModel):
     asset_uid: Optional[str] = None
@@ -147,19 +148,13 @@ def get_share_options(ticker: str) -> ShareOptionsResponse:
         if isinstance(share_info, dict) and "error" in share_info:
             return {"error": share_info["error"]}
         spot_price = share_info.spot_price
-        uid = share_info.uid
-        # Now use API to get options for the share
+        asset_uid = share_info.asset_uid
+        position_uid = share_info.position_uid
+        # Use API to get options for the share
         with Client(TOKEN) as client:
-            share = client.instruments.share_by(
-                id=ticker,
-                id_type=InstrumentIdType.INSTRUMENT_ID_TYPE_TICKER,
-                class_code="TQBR"
-            ).instrument
-            gazp_uid = share.asset_uid
-            gazp_position_uid = share.position_uid
             options = client.instruments.options_by(
-                basic_asset_uid=gazp_uid,
-                basic_asset_position_uid=gazp_position_uid
+                basic_asset_uid=asset_uid,
+                basic_asset_position_uid=position_uid
             )
             today = datetime.now(timezone.utc)
             filtered = [
@@ -224,7 +219,8 @@ def get_share(ticker: str) -> ShareInfo:
                 best_ask=best_ask,
                 best_bid=best_bid,
                 uid=share.uid,
-                asset_uid=getattr(share, 'asset_uid', None)
+                asset_uid=getattr(share, 'asset_uid', None),
+                position_uid=getattr(share, 'position_uid', None)
             )
     except Exception as e:
         return {"error": str(e)}
