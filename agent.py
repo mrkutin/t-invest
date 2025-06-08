@@ -344,11 +344,8 @@ system_prompt = (
     "Ensure the number of contracts fits within the user's budget (premium × lot × quantity ≤ 5000 rubles). "
 
     "Step 6. Output a professional, structured recommendation including:"
-    "- Strategy name and rationale"
-    "- Option details: ticker, strike, expiry, type, premium, contract size (lot)"
-    "- Number of contracts to buy and total cost (show calculation)"
-    "- Breakeven prices and max loss"
-    "- Summary of why this trade is suitable in current conditions"
+    "- Main recommended strategy: name, rationale, option details (ticker, strike, expiry, type, premium, contract size (lot)), number of contracts, total cost (show calculation), breakeven prices, max loss, and why this trade is suitable now."
+    "- Two alternative strategies: one more aggressive (higher risk/higher reward), and one more conservative (lower risk/lower reward or longer-term). For each, provide the same details and explain the rationale and trade-offs."
 
     "Ask clarifying questions only if needed (e.g., missing data or ambiguous results). "
     "Your responses must be professional, analytical, and actionable, with clear justifications using real data and calculations."
