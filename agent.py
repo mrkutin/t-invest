@@ -3,7 +3,7 @@ from langgraph.prebuilt import create_react_agent
 from langchain.chat_models import init_chat_model
 
 from tinkoff.invest import Client, InstrumentStatus, OptionDirection
-from tinkoff.invest.schemas import InstrumentIdType, GetAssetFundamentalsRequest
+from tinkoff.invest.schemas import InstrumentIdType, GetAssetFundamentalsRequest, CandleInterval
 import os
 from datetime import datetime, timedelta, timezone
 from typing import List, Optional
@@ -81,6 +81,18 @@ class AssetFundamentalsResponse(BaseModel):
     one_year_annual_revenue_growth_rate: Optional[float] = None
     revenue_change_five_years: Optional[float] = None
     eps_change_five_years: Optional[float] = None
+
+class CandleItem(BaseModel):
+    time: str
+    open: float
+    high: float
+    low: float
+    close: float
+    volume: float
+
+class CandlesResponse(BaseModel):
+    instrument_id: str
+    candles: list[CandleItem]
 
 def get_order_book(instrument_id: str, depth: int = 1) -> OrderBookResponse:
     """Get the order book for a given instrument_id (returns asks and bids with price and quantity)."""
@@ -259,6 +271,43 @@ def get_asset_fundamentals(asset_uid: str) -> AssetFundamentalsResponse:
     except Exception as e:
         return {"error": str(e)}
 
+def get_candles(instrument_id: str, from_: datetime, to: datetime, interval: str = 'DAY') -> CandlesResponse:
+    """
+    Get historical candles for an instrument by its instrument_id.
+    Parameters:
+        instrument_id: str - instrument UID or FIGI
+        from_: datetime - start datetime (UTC)
+        to: datetime - end datetime (UTC)
+        interval: str - one of 'DAY', 'HOUR', 'MIN', etc. (see CandleInterval). Defaults to 'DAY'.
+    Returns:
+        List of candles with open, high, low, close, volume, and time.
+    """
+    try:
+        with Client(TOKEN) as client:
+            interval_enum = getattr(CandleInterval, f'CANDLE_INTERVAL_{interval.upper()}')
+            response = client.market_data.get_candles(
+                instrument_id=instrument_id,
+                from_=from_,
+                to=to,
+                interval=interval_enum
+            )
+            candles = []
+            for c in getattr(response, 'candles', []):
+                candles.append(CandleItem(
+                    time=str(getattr(c, 'time', '')),
+                    open=quotation_to_float(getattr(c, 'open', None)),
+                    high=quotation_to_float(getattr(c, 'high', None)),
+                    low=quotation_to_float(getattr(c, 'low', None)),
+                    close=quotation_to_float(getattr(c, 'close', None)),
+                    volume=getattr(c, 'volume', 0)
+                ))
+            return CandlesResponse(
+                instrument_id=instrument_id,
+                candles=candles
+            )
+    except Exception as e:
+        return {"error": str(e)}
+
 model = init_chat_model(
     "openai:gpt-4.1",
     temperature=0
@@ -267,7 +316,9 @@ model = init_chat_model(
 system_prompt = (
     "You are T-Invest, a professional investment assistant specialized in options trading on the Russian stock market. "
     "Your primary goal is to help the user maximize profit from options trading. "
-    "You have access to tools that let you look up share details, spot prices, available options (calls and puts), and asset fundamentals (volatility, P/E, etc.) for any ticker. "
+    "You have access to tools that let you look up share details, spot prices, available options (calls and puts), asset fundamentals (volatility, P/E, etc.), "
+    "and historical candles for any instrument (stock or option) using the get_candles tool. "
+    "When analyzing or making recommendations, you can and should load historical candles for both the stock (6 months period) and relevant options (2 months period) to inform your analysis. "
     "When the user asks about options for a share, always analyze the available options and suggest the best strategy for profit, such as a Straddle or Strangle, based on current market data and fundamentals. "
     "Be verbose: explain your reasoning, calculations, and why you recommend a particular strategy. "
     "If you need more information (e.g., risk tolerance, investment amount, or market view), ask the user clear, specific questions. "
@@ -280,7 +331,7 @@ system_prompt = (
 
 agent = create_react_agent(
     model=model,
-    tools=[get_share, get_share_options, get_asset_fundamentals],
+    tools=[get_share, get_share_options, get_asset_fundamentals, get_candles],
     prompt=system_prompt,
 )
 
@@ -308,9 +359,23 @@ def print_conversation(response):
             break
 
 if __name__ == "__main__":
+    # response = agent.invoke(
+    #     {"messages": [{"role": "user", "content": "what are the best options for SBER to buy today?"}]}
+    # )
+    # print_conversation(response)
+
+    # Example: get daily candles for SBER for the last 30 days
+    # from datetime import datetime, timedelta, timezone
+    # instrument_id = "962e2a95-02a9-4171-abd7-aa198dbe643a"  # GAZP uuid
+    # to = datetime.now(timezone.utc)
+    # from_ = to - timedelta(days=30)
+    # res = get_candles(instrument_id=instrument_id, from_=from_, to=to)
+    # print(res)
+
+
+
+    # Uncomment to run the agent example:
     response = agent.invoke(
         {"messages": [{"role": "user", "content": "what are the best options for SBER to buy today?"}]}
     )
     print_conversation(response)
-    # res = get_asset_fundamentals("40d89385-a03a-4659-bf4e-d3ecba011782")
-    # print(res)
