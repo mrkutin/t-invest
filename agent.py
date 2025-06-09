@@ -2,8 +2,8 @@ from pydantic import BaseModel
 from langgraph.prebuilt import create_react_agent
 from langchain.chat_models import init_chat_model
 
-from tinkoff.invest import Client, InstrumentStatus, OptionDirection
-from tinkoff.invest.schemas import InstrumentIdType, GetAssetFundamentalsRequest, CandleInterval, PortfolioRequest, CurrencyRequest
+from tinkoff.invest import Client, OptionDirection
+from tinkoff.invest.schemas import InstrumentIdType, GetAssetFundamentalsRequest, CandleInterval
 import os
 from datetime import datetime, timedelta, timezone
 from typing import List, Optional, Any
