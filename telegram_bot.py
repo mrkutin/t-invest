@@ -71,6 +71,7 @@ class TInvestTelegramBot:
     def _register_handlers(self):
         """Register message handlers"""
         self.dp.message.register(self.start_command, Command(commands=["start", "help"]))
+        self.dp.message.register(self.new_command, Command(commands=["new"]))
         self.dp.message.register(self.process_message)
         
     async def start_command(self, message: Message):
@@ -86,6 +87,15 @@ class TInvestTelegramBot:
         )
         await message.answer(welcome_text)
         
+    async def new_command(self, message: Message):
+        """Handle /new command to start a new conversation/thread"""
+        if message.from_user.id != TELEGRAM_ALLOWED_USER_ID:
+            await message.answer("Sorry, you are not authorized to use this bot.")
+            return
+        # Clean up the agent's memory for this thread
+        agent.checkpointer.delete_thread(thread_id=str(message.chat.id))
+        await message.answer("Started a new conversation. Your next message will use a new context.")
+    
     async def process_message(self, message: types.Message):
         """Process user messages and provide investment analysis"""
         user_query = message.text
