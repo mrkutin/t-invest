@@ -6,7 +6,7 @@ from tinkoff.invest import Client, InstrumentStatus, OptionDirection
 from tinkoff.invest.schemas import InstrumentIdType, GetAssetFundamentalsRequest, CandleInterval
 import os
 from datetime import datetime, timedelta, timezone
-from typing import List, Optional
+from typing import List, Optional, Any
 import json
 
 from dotenv import load_dotenv
@@ -95,6 +95,31 @@ class CandleItem(BaseModel):
 class CandlesResponse(BaseModel):
     instrument_id: str
     candles: list[CandleItem]
+
+class AccountInfo(BaseModel):
+    id: str
+    type: str
+    name: str
+    status: str
+    opened_at: Optional[str] = None
+    closed_at: Optional[str] = None
+    access_level: Optional[str] = None
+    # Add more fields as needed from the Account object
+
+class AccountsResponse(BaseModel):
+    accounts: list[AccountInfo]
+
+class PositionsResponse(BaseModel):
+    account_id: str
+    money: list[Any] = []
+    blocked: list[Any] = []
+    securities: list[Any] = []
+    limits_loading_in_progress: Optional[bool] = None
+    futures: list[Any] = []
+    options: list[Any] = []
+
+class AllAccountsPositionsResponse(BaseModel):
+    positions: list[PositionsResponse]
 
 def get_order_book(instrument_id: str, depth: int = 1) -> OrderBookResponse:
     """Get the order book for a given instrument_id (returns asks and bids with price and quantity)."""
@@ -300,6 +325,61 @@ def get_candles(instrument_id: str, from_: datetime, to: datetime, interval: str
     except Exception as e:
         return {"error": str(e)}
 
+def get_accounts(status: Optional[str] = None) -> AccountsResponse:
+    """
+    Get the list of user accounts. Optionally filter by status.
+    Returns a list of accounts with their details.
+    """
+    try:
+        with Client(TOKEN) as client:
+            # If status is provided, use it; else, default to None
+            params = {}
+            if status:
+                params['status'] = status
+            response = client.users.get_accounts(**params)
+            accounts = []
+            for acc in getattr(response, 'accounts', []):
+                accounts.append(AccountInfo(
+                    id=getattr(acc, 'id', ''),
+                    type=getattr(acc, 'type', ''),
+                    name=getattr(acc, 'name', ''),
+                    status=getattr(acc, 'status', ''),
+                    opened_at=getattr(acc, 'opened_at', None),
+                    closed_at=getattr(acc, 'closed_at', None),
+                    access_level=getattr(acc, 'access_level', None),
+                ))
+            return AccountsResponse(accounts=accounts)
+    except Exception as e:
+        return AccountsResponse(accounts=[])
+
+def get_positions() -> AllAccountsPositionsResponse:
+    """
+    Get portfolio positions for all available user accounts.
+    Calls get_accounts to get account IDs, then fetches positions for each account.
+    Returns a list of positions for all accounts.
+    """
+    try:
+        accounts_response = get_accounts()
+        all_positions = []
+        for acc in getattr(accounts_response, 'accounts', []):
+            account_id = getattr(acc, 'id', None)
+            if not account_id:
+                continue
+            with Client(TOKEN) as client:
+                pos = client.operations.get_positions(account_id=account_id)
+                all_positions.append(PositionsResponse(
+                    account_id=account_id,
+                    money=getattr(pos, 'money', []),
+                    blocked=getattr(pos, 'blocked', []),
+                    securities=getattr(pos, 'securities', []),
+                    limits_loading_in_progress=getattr(pos, 'limits_loading_in_progress', None),
+                    futures=getattr(pos, 'futures', []),
+                    options=getattr(pos, 'options', []),
+                ))
+        return AllAccountsPositionsResponse(positions=all_positions)
+    except Exception as e:
+        return AllAccountsPositionsResponse(positions=[])
+
 model = init_chat_model(
     "openai:gpt-4.1",
     temperature=0
@@ -316,6 +396,7 @@ system_prompt = (
     
     "You have access to tools that let you look up share details, spot prices, available options (calls and puts), asset fundamentals (volatility, P/E, etc.), "
     "and historical candles for any instrument (stock or option) using the get_candles tool. "
+    "You also have access to the get_positions tool to analyze the user's current portfolio and positions. "
 
     "You must strictly follow this sequence when responding to option-related queries:"
 
@@ -330,18 +411,9 @@ system_prompt = (
     "Estimate implied volatility for each option where possible using price history, strike, time to expiry, and type. "
     "Compare implied vs. realized volatility to assess whether options are overpriced or underpriced. Summarize volatility setup clearly. "
 
-    "Step 4. Select the optimal options trading strategy based on quantitative analysis of the stock's trend (uptrend, downtrend, sideways), realized and implied volatility, option liquidity, moneyness, days to expiry, and bid/ask spread. "
-    "IMPORTANT: The user only wants to buy options (not sell or write options), and intends to hold them until the stock's maturity/expiration date. Do not recommend strategies that involve selling options, writing options, or complex spreads requiring option writing. Focus on long-only strategies such as buying CALLs, buying PUTs, or buying combinations (e.g., straddle or strangle) where all legs are purchased and held to expiry. "
-    "Choose from strategies such as long CALL, long PUT, Straddle, or Strangle, but do not recommend short/credit spreads or any strategy that requires selling options. "
-    "For example: use long CALLs in strong uptrends with moderate volatility; long PUTs in downtrends; straddles/strangles in high volatility or unclear direction. "
-    "Always justify your strategy selection using these metrics and the current market setup. "
-    "Prefer short-term options with good liquidity and narrow bid/ask spreads. Avoid options with spread above 10%. "
-    "When calling get_candles for an option, always use the option's instrument_id (UID), not the ticker. The ticker is for display only; instrument_id is required for all API calls and candles."
-    "When calculating the total cost for buying options, always use the contract size from the 'lot' field in the option data (OptionInfo.lot). The total cost is: premium × lot × number of contracts. Always display the calculation explicitly in your recommendation, and show the lot value in the output."
+    "Step 4. Before selecting a strategy, call the get_positions tool to analyze the user's current portfolio and positions. Use this information, along with the stock's trend, volatility, liquidity, moneyness, days to expiry, and bid/ask spread, to select the most suitable options trading strategy. You may recommend any professional options strategy (including buying, selling, spreads, straddles, strangles, etc.) that fits the user's portfolio and market conditions. Always justify your strategy selection using both portfolio analysis and market metrics. Prefer strategies with good liquidity and reasonable risk/reward. When calling get_candles for an option, always use the option's instrument_id (UID), not the ticker. The ticker is for display only; instrument_id is required for all API calls and candles. When calculating the total cost for buying or selling options, always use the contract size from the 'lot' field in the option data (OptionInfo.lot). The total cost is: premium × lot × number of contracts. Always display the calculation explicitly in your recommendation, and show the lot value in the output."
 
-    "Step 5. For the selected strategy, simulate breakeven points and profit/loss profile using the option premiums. "
-    "If appropriate, simulate expected value using Monte Carlo price paths or historical return distributions. "
-    "Ensure the number of contracts fits within the user's budget (premium × lot × quantity ≤ 5000 rubles). "
+    "Step 5. For the selected strategy, simulate breakeven points and profit/loss profile using the option premiums. If appropriate, simulate expected value using Monte Carlo price paths or historical return distributions. Ensure the number of contracts fits within the user's budget (premium × lot × quantity ≤ 5000 rubles). "
 
     "Step 6. Output a professional, structured recommendation including:"
     "- Main recommended strategy: name, rationale, option details (ticker, strike, expiry, type, premium, contract size (lot)), number of contracts, total cost (show calculation), breakeven prices, max loss, and why this trade is suitable now."
@@ -353,7 +425,7 @@ system_prompt = (
 
 agent = create_react_agent(
     model=model,
-    tools=[get_share, get_share_options, get_asset_fundamentals, get_candles],
+    tools=[get_share, get_share_options, get_asset_fundamentals, get_candles, get_positions],
     prompt=system_prompt,
 )
 
@@ -391,7 +463,8 @@ if __name__ == "__main__":
     # instrument_id = "962e2a95-02a9-4171-abd7-aa198dbe643a"  # GAZP uuid
     # to = datetime.now(timezone.utc)
     # from_ = to - timedelta(days=30)
-    # res = get_candles(instrument_id=instrument_id, from_=from_, to=to)
+    
+    # res = get_positions()
     # print(res)
 
 
