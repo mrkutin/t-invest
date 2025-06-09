@@ -3,7 +3,7 @@ from langgraph.prebuilt import create_react_agent
 from langchain.chat_models import init_chat_model
 
 from tinkoff.invest import Client, InstrumentStatus, OptionDirection
-from tinkoff.invest.schemas import InstrumentIdType, GetAssetFundamentalsRequest, CandleInterval
+from tinkoff.invest.schemas import InstrumentIdType, GetAssetFundamentalsRequest, CandleInterval, PortfolioRequest, CurrencyRequest
 import os
 from datetime import datetime, timedelta, timezone
 from typing import List, Optional, Any
@@ -120,6 +120,29 @@ class PositionsResponse(BaseModel):
 
 class AllAccountsPositionsResponse(BaseModel):
     positions: list[PositionsResponse]
+
+class PortfolioMoneyValue(BaseModel):
+    currency: str
+    value: float
+
+class PortfolioResponse(BaseModel):
+    account_id: str
+    total_amount_shares: Optional[Any] = None
+    total_amount_bonds: Optional[Any] = None
+    total_amount_etf: Optional[Any] = None
+    total_amount_currencies: Optional[Any] = None
+    total_amount_futures: Optional[Any] = None
+    expected_yield: Optional[Any] = None
+    positions: Optional[list[Any]] = None
+    total_amount_options: Optional[Any] = None
+    total_amount_sp: Optional[Any] = None
+    total_amount_portfolio: Optional[Any] = None
+    money: Optional[list[PortfolioMoneyValue]] = None
+    daily_yield: Optional[Any] = None
+    daily_yield_relative: Optional[Any] = None
+
+class AllAccountsPortfolioResponse(BaseModel):
+    portfolios: list[PortfolioResponse]
 
 def get_order_book(instrument_id: str, depth: int = 1) -> OrderBookResponse:
     """Get the order book for a given instrument_id (returns asks and bids with price and quantity)."""
@@ -352,33 +375,45 @@ def get_accounts(status: Optional[str] = None) -> AccountsResponse:
     except Exception as e:
         return AccountsResponse(accounts=[])
 
-def get_positions() -> AllAccountsPositionsResponse:
+def get_portfolio() -> AllAccountsPortfolioResponse:
     """
-    Get portfolio positions for all available user accounts.
-    Calls get_accounts to get account IDs, then fetches positions for each account.
-    Returns a list of positions for all accounts.
+    Get the current portfolio for all available user accounts.
+    Returns a list of portfolio details for each account, including available money.
     """
     try:
         accounts_response = get_accounts()
-        all_positions = []
+        all_portfolios = []
         for acc in getattr(accounts_response, 'accounts', []):
             account_id = getattr(acc, 'id', None)
             if not account_id:
                 continue
             with Client(TOKEN) as client:
-                pos = client.operations.get_positions(account_id=account_id)
-                all_positions.append(PositionsResponse(
+                pf = client.operations.get_portfolio(account_id=account_id)
+                money = []
+                for m in getattr(pf, 'money', []):
+                    money.append(PortfolioMoneyValue(
+                        currency=getattr(m, 'currency', ''),
+                        value=getattr(m, 'value', 0.0)
+                    ))
+                all_portfolios.append(PortfolioResponse(
                     account_id=account_id,
-                    money=getattr(pos, 'money', []),
-                    blocked=getattr(pos, 'blocked', []),
-                    securities=getattr(pos, 'securities', []),
-                    limits_loading_in_progress=getattr(pos, 'limits_loading_in_progress', None),
-                    futures=getattr(pos, 'futures', []),
-                    options=getattr(pos, 'options', []),
+                    total_amount_shares=getattr(pf, 'total_amount_shares', None),
+                    total_amount_bonds=getattr(pf, 'total_amount_bonds', None),
+                    total_amount_etf=getattr(pf, 'total_amount_etf', None),
+                    total_amount_currencies=getattr(pf, 'total_amount_currencies', None),
+                    total_amount_futures=getattr(pf, 'total_amount_futures', None),
+                    expected_yield=getattr(pf, 'expected_yield', None),
+                    positions=getattr(pf, 'positions', None),
+                    total_amount_options=getattr(pf, 'total_amount_options', None),
+                    total_amount_sp=getattr(pf, 'total_amount_sp', None),
+                    total_amount_portfolio=getattr(pf, 'total_amount_portfolio', None),
+                    money=money,
+                    daily_yield=getattr(pf, 'daily_yield', None),
+                    daily_yield_relative=getattr(pf, 'daily_yield_relative', None),
                 ))
-        return AllAccountsPositionsResponse(positions=all_positions)
+        return AllAccountsPortfolioResponse(portfolios=all_portfolios)
     except Exception as e:
-        return AllAccountsPositionsResponse(positions=[])
+        return AllAccountsPortfolioResponse(portfolios=[])
 
 model = init_chat_model(
     "openai:gpt-4.1",
@@ -396,9 +431,8 @@ system_prompt = (
     
     "You have access to tools that let you look up share details, spot prices, available options (calls and puts), asset fundamentals (volatility, P/E, etc.), "
     "and historical candles for any instrument (stock or option) using the get_candles tool. "
-    "You also have access to the get_positions tool to analyze the user's current portfolio and positions. "
 
-    "You must strictly follow this sequence when responding to option-related queries:"
+    "You must strictly follow this sequence when responding to option-related queries."
 
     "Step 1. Load the stock details and spot price. Then call get_candles for the stock using daily candles for the last 6 months (UTC). "
     "Use this to analyze the stock's trend, realized volatility, and key price levels. Do not proceed until this is complete. "
@@ -411,7 +445,7 @@ system_prompt = (
     "Estimate implied volatility for each option where possible using price history, strike, time to expiry, and type. "
     "Compare implied vs. realized volatility to assess whether options are overpriced or underpriced. Summarize volatility setup clearly. "
 
-    "Step 4. Before selecting a strategy, call the get_positions tool to analyze the user's current portfolio and positions. Use this information, along with the stock's trend, volatility, liquidity, moneyness, days to expiry, and bid/ask spread, to select the most suitable options trading strategy. You may recommend any professional options strategy (including buying, selling, spreads, straddles, strangles, etc.) that fits the user's portfolio and market conditions. Always justify your strategy selection using both portfolio analysis and market metrics. Prefer strategies with good liquidity and reasonable risk/reward. When calling get_candles for an option, always use the option's instrument_id (UID), not the ticker. The ticker is for display only; instrument_id is required for all API calls and candles. When calculating the total cost for buying or selling options, always use the contract size from the 'lot' field in the option data (OptionInfo.lot). The total cost is: premium × lot × number of contracts. Always display the calculation explicitly in your recommendation, and show the lot value in the output."
+    "Step 4. Before selecting a strategy, call the get_portfolio tool to analyze the user's current positions and available money. If the user has insufficient funds for the suggested trade, mention this in your recommendation. Use this information, along with the stock's trend, volatility, liquidity, moneyness, days to expiry, and bid/ask spread, to select the most suitable options trading strategy. You may recommend any professional options strategy (including buying, selling, spreads, straddles, strangles, etc.) that fits the user's portfolio and market conditions. Always justify your strategy selection using both portfolio analysis and market metrics. Prefer strategies with good liquidity and reasonable risk/reward. When calling get_candles for an option, always use the option's instrument_id (UID), not the ticker. The ticker is for display only; instrument_id is required for all API calls and candles. When calculating the total cost for buying or selling options, always use the contract size from the 'lot' field in the option data (OptionInfo.lot). The total cost is: premium × lot × number of contracts. Always display the calculation explicitly in your recommendation, and show the lot value in the output."
 
     "Step 5. For the selected strategy, simulate breakeven points and profit/loss profile using the option premiums. If appropriate, simulate expected value using Monte Carlo price paths or historical return distributions. Ensure the number of contracts fits within the user's budget (premium × lot × quantity ≤ 5000 rubles). "
 
@@ -425,7 +459,7 @@ system_prompt = (
 
 agent = create_react_agent(
     model=model,
-    tools=[get_share, get_share_options, get_asset_fundamentals, get_candles, get_positions],
+    tools=[get_share, get_share_options, get_asset_fundamentals, get_candles, get_portfolio],
     prompt=system_prompt,
 )
 
@@ -464,7 +498,7 @@ if __name__ == "__main__":
     # to = datetime.now(timezone.utc)
     # from_ = to - timedelta(days=30)
     
-    # res = get_positions()
+    # res = get_portfolio()
     # print(res)
 
 
