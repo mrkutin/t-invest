@@ -1,6 +1,7 @@
 from pydantic import BaseModel
 from langgraph.prebuilt import create_react_agent
 from langchain.chat_models import init_chat_model
+from langgraph.checkpoint.memory import InMemorySaver
 
 from tinkoff.invest import Client, OptionDirection
 from tinkoff.invest.schemas import InstrumentIdType, GetAssetFundamentalsRequest, CandleInterval
@@ -457,10 +458,14 @@ system_prompt = (
     "Your responses must be professional, analytical, and actionable, with clear justifications using real data and calculations."
 )
 
+
+checkpointer = InMemorySaver()
+
 agent = create_react_agent(
     model=model,
     tools=[get_share, get_share_options, get_asset_fundamentals, get_candles, get_portfolio],
     prompt=system_prompt,
+    checkpointer=checkpointer
 )
 
 def print_conversation(response):

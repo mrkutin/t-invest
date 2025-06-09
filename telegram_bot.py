@@ -14,6 +14,52 @@ TELEGRAM_API_TOKEN = os.getenv("TELEGRAM_API_TOKEN")
 TELEGRAM_ALLOWED_USER_ID = int(os.getenv("TELEGRAM_ALLOWED_USER_ID"))
 
 class TInvestTelegramBot:
+    MAX_LEN = 4096
+
+    @staticmethod
+    def smart_chunk(text, max_len=4096):
+        paragraphs = text.split('\n\n')
+        chunks = []
+        current = ''
+        for para in paragraphs:
+            # +2 for the double newline that was removed
+            if len(current) + len(para) + 2 <= max_len:
+                if current:
+                    current += '\n\n' + para
+                else:
+                    current = para
+            else:
+                if current:
+                    chunks.append(current)
+                if len(para) <= max_len:
+                    current = para
+                else:
+                    # If a single paragraph is too long, split by single newlines
+                    lines = para.split('\n')
+                    sub_current = ''
+                    for line in lines:
+                        if len(sub_current) + len(line) + 1 <= max_len:
+                            if sub_current:
+                                sub_current += '\n' + line
+                            else:
+                                sub_current = line
+                        else:
+                            if sub_current:
+                                chunks.append(sub_current)
+                            if len(line) <= max_len:
+                                sub_current = line
+                            else:
+                                # If a single line is too long, hard split
+                                for i in range(0, len(line), max_len):
+                                    chunks.append(line[i:i+max_len])
+                                sub_current = ''
+                    if sub_current:
+                        chunks.append(sub_current)
+                    current = ''
+        if current:
+            chunks.append(current)
+        return chunks
+
     def __init__(self):
         self.bot = Bot(token=TELEGRAM_API_TOKEN)
         self.storage = MemoryStorage()
@@ -56,10 +102,11 @@ class TInvestTelegramBot:
         
         try:
             # First, let user know we're working on it
-            await message.answer("Processing your investment query, please wait...")
+            await message.answer("Processing your query, please wait...")
             
             # Pass the user's query to the agent
-            response = agent.invoke({"messages": [{"role": "user", "content": user_query}]})
+            config = {"configurable": {"thread_id": str(message.chat.id)}}
+            response = agent.invoke({"messages": [{"role": "user", "content": user_query}]}, config=config)
             
             # Optionally print the conversation for debugging
             print_conversation(response)
@@ -72,7 +119,9 @@ class TInvestTelegramBot:
                     break
             
             if final_answer:
-                await message.answer(final_answer)
+                chunks = self.smart_chunk(final_answer, self.MAX_LEN)
+                for chunk in chunks:
+                    await message.answer(chunk)
             else:
                 await message.answer("Sorry, I couldn't find an answer to your question.")
 
