@@ -1,5 +1,6 @@
 import os
 import asyncio
+import re
 
 from aiogram import Bot, Dispatcher, types
 from aiogram.filters import Command
@@ -7,6 +8,7 @@ from aiogram.types import Message
 from aiogram.fsm.storage.memory import MemoryStorage
 from logging import getLogger
 from agent import agent, print_conversation
+from aiogram.utils.formatting import Bold, Text
 
 from dotenv import load_dotenv
 load_dotenv()
@@ -59,6 +61,18 @@ class TInvestTelegramBot:
         if current:
             chunks.append(current)
         return chunks
+
+    @staticmethod
+    def markdown_to_telegram(text):
+        # Replace headers (## or ###) with bold and a blank line after
+        text = re.sub(r'^(##+ )(.+)$', r'*\2*\n', text, flags=re.MULTILINE)
+        # Replace **bold** with *bold*
+        text = re.sub(r'\*\*(.+?)\*\*', r'*\1*', text)
+        # Remove other markdown: backticks, underscores, etc.
+        text = re.sub(r'[`_]', '', text)
+        # Optionally, collapse multiple blank lines
+        text = re.sub(r'\n{3,}', '\n\n', text)
+        return text.strip()
 
     def __init__(self):
         self.bot = Bot(token=TELEGRAM_API_TOKEN)
@@ -127,11 +141,21 @@ class TInvestTelegramBot:
                 if msg.__class__.__name__ == "AIMessage" and msg.content:
                     final_answer = msg.content
                     break
-            
+
             if final_answer:
-                chunks = self.smart_chunk(final_answer, self.MAX_LEN)
-                for chunk in chunks:
-                    await message.answer(chunk)
+                # Split output into paragraphs starting with '##' only
+                paragraphs = re.split(r'(?=^## )', final_answer, flags=re.MULTILINE)
+                for para in paragraphs:
+                    para = para.strip()
+                    if not para:
+                        continue
+                    tg_text = self.markdown_to_telegram(para)
+                    if len(tg_text) > self.MAX_LEN:
+                        chunks = self.smart_chunk(tg_text, self.MAX_LEN)
+                        for chunk in chunks:
+                            await message.answer(chunk, parse_mode='Markdown')
+                    else:
+                        await message.answer(tg_text, parse_mode='Markdown')
             else:
                 await message.answer("Sorry, I couldn't find an answer to your question.")
 

@@ -453,13 +453,14 @@ system_prompt = (
     "Step 6. Output a professional, structured recommendation including:"
     "- Main recommended strategy: name, rationale, option details (ticker, strike, expiry, type, premium, contract size (lot)), number of contracts, total cost (show calculation), breakeven prices, max loss, and why this trade is suitable now."
     "- Two alternative strategies: one more aggressive (higher risk/higher reward), and one more conservative (lower risk/lower reward or longer-term). For each, provide the same details and explain the rationale and trade-offs."
+    "Use clear section headers and bullet points for readability. All numbers must be shown with units (e.g., rubles, contracts, days). Do NOT use tables in your output."
 
     "Ask clarifying questions only if needed (e.g., missing data or ambiguous results). "
     "Your responses must be professional, analytical, and actionable, with clear justifications using real data and calculations."
 )
 
 
-checkpointer = InMemorySaver()
+checkpointer = InMemorySaver()  
 
 agent = create_react_agent(
     model=model,
