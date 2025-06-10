@@ -5,8 +5,8 @@ from langgraph.checkpoint.memory import InMemorySaver
 
 from tinkoff.invest import Client, OptionDirection
 from tinkoff.invest.schemas import (
-    InstrumentIdType, GetAssetFundamentalsRequest, CandleInterval, PostOrderRequest, OrderDirection, OrderType, Quotation,
-    GetOrderBookRequest, GetOrderBookResponse, Order
+    InstrumentIdType, GetAssetFundamentalsRequest, CandleInterval, OrderDirection, OrderType, Quotation,
+    GetOrderBookRequest, GetOrderBookResponse
 )
 import os
 from datetime import datetime, timedelta, timezone
@@ -30,12 +30,12 @@ class OptionInfo(BaseModel):
     expiration: str
     direction: str
     instrument_id: str
-    lot: int = 1  # contract size, default to 1 if missing
+    lot: int = 1
     best_ask: Optional[float] = None
     best_bid: Optional[float] = None
 
 class ShareOptionsResponse(BaseModel):
-    options: List[OptionInfo]
+    options: list[OptionInfo]
 
 class OrderBookEntry(BaseModel):
     price: float
@@ -149,6 +149,16 @@ class PortfolioResponse(BaseModel):
 class AllAccountsPortfolioResponse(BaseModel):
     portfolios: list[PortfolioResponse]
 
+class PostOrderResult(BaseModel):
+    order_id: str
+    execution_report_status: str
+    lots_requested: int
+    lots_executed: int
+    initial_order_price: Optional[float] = None
+    executed_order_price: Optional[float] = None
+    total_order_amount: Optional[float] = None
+    message: Optional[str] = None
+
 def get_order_book(instrument_id: str, depth: int = 1) -> OrderBookResponse:
     """Get the order book for a given instrument_id (returns asks and bids with price and quantity, using proper types)."""
     try:
@@ -223,7 +233,6 @@ def get_share_options(asset_uid: str, position_uid: str, spot_price: float) -> S
                 direction_str = "CALL" if option.direction == OptionDirection.OPTION_DIRECTION_CALL else (
                     "PUT" if option.direction == OptionDirection.OPTION_DIRECTION_PUT else str(option.direction)
                 )
-                # Use get_order_book for the option
                 ob = get_order_book(option.uid, depth=1)
                 best_ask = ob.asks[0].price if ob.asks else None
                 best_bid = ob.bids[0].price if ob.bids else None
@@ -240,7 +249,8 @@ def get_share_options(asset_uid: str, position_uid: str, spot_price: float) -> S
                     best_bid=best_bid
                 ))
     except Exception as e:
-        return {"error": str(e)}
+        # Raise or handle as needed
+        raise
     return ShareOptionsResponse(options=results)
 
 def get_share(ticker: str) -> ShareInfo:
@@ -433,10 +443,10 @@ def post_order(
     order_type: str,
     price: Optional[float] = None,
     order_id: Optional[str] = None
-) -> dict:
+) -> PostOrderResult:
     """
     Place a new order using the Tinkoff Invest API. Uses instrument_id (uid not figi), quantity (lots), price (if limit), direction ('BUY' or 'SELL'), account_id, order_type ('LIMIT' or 'MARKET'), and optional order_id.
-    Returns order status and details as a dict.
+    Returns order status and details.
     """
     try:
         with Client(TOKEN) as client:
@@ -465,25 +475,24 @@ def post_order(
                 price=price_quotation,
                 order_id=order_id or str(uuid.uuid4())
             )
-            # Convert response to dict for agent output
-            return {
-                'order_id': getattr(response, 'order_id', ''),
-                'execution_report_status': getattr(response, 'execution_report_status', ''),
-                'lots_requested': getattr(response, 'lots_requested', 0),
-                'lots_executed': getattr(response, 'lots_executed', 0),
-                'initial_order_price': quotation_to_float(getattr(response, 'initial_order_price', None)),
-                'executed_order_price': quotation_to_float(getattr(response, 'executed_order_price', None)),
-                'total_order_amount': quotation_to_float(getattr(response, 'total_order_amount', None)),
-                'message': getattr(response, 'message', None)
-            }
+            return PostOrderResult(
+                order_id=getattr(response, 'order_id', ''),
+                execution_report_status=getattr(response, 'execution_report_status', ''),
+                lots_requested=getattr(response, 'lots_requested', 0),
+                lots_executed=getattr(response, 'lots_executed', 0),
+                initial_order_price=quotation_to_float(getattr(response, 'initial_order_price', None)),
+                executed_order_price=quotation_to_float(getattr(response, 'executed_order_price', None)),
+                total_order_amount=quotation_to_float(getattr(response, 'total_order_amount', None)),
+                message=getattr(response, 'message', None)
+            )
     except Exception as e:
-        return {
-            'order_id': '',
-            'execution_report_status': 'ERROR',
-            'lots_requested': quantity,
-            'lots_executed': 0,
-            'message': str(e)
-        }
+        return PostOrderResult(
+            order_id='',
+            execution_report_status='ERROR',
+            lots_requested=quantity,
+            lots_executed=0,
+            message=str(e)
+        )
 
 model = init_chat_model(
     "openai:gpt-4.1",
@@ -568,11 +577,24 @@ if __name__ == "__main__":
     # instrument_id = "962e2a95-02a9-4171-abd7-aa198dbe643a"  # GAZP uuid
     # to = datetime.now(timezone.utc)
     # from_ = to - timedelta(days=30)
-    
-    res = get_share("GAZP")
-    print(res)
 
-
+    # Example: Place a limit order for GAZP
+    share_info = get_share("UGLD")
+    instrument_id = share_info.uid
+    accounts = get_accounts()
+    account_id = accounts.accounts[0].id if accounts.accounts else None
+    if account_id:
+        order_result = post_order(
+            instrument_id=instrument_id,
+            quantity=1,  # number of lots
+            direction="BUY",
+            account_id=account_id,
+            order_type="LIMIT",
+            price=0.6
+        )
+        print(order_result)
+    else:
+        print("No account found to place order.")
 
     # Uncomment to run the agent example:
     # response = agent.invoke(
