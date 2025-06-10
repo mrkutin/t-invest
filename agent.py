@@ -4,11 +4,12 @@ from langchain.chat_models import init_chat_model
 from langgraph.checkpoint.memory import InMemorySaver
 
 from tinkoff.invest import Client, OptionDirection
-from tinkoff.invest.schemas import InstrumentIdType, GetAssetFundamentalsRequest, CandleInterval
+from tinkoff.invest.schemas import InstrumentIdType, GetAssetFundamentalsRequest, CandleInterval, PostOrderRequest, OrderDirection, OrderType, Quotation
 import os
 from datetime import datetime, timedelta, timezone
 from typing import List, Optional, Any
 import json
+import uuid
 
 from dotenv import load_dotenv
 load_dotenv()
@@ -416,6 +417,66 @@ def get_portfolio() -> AllAccountsPortfolioResponse:
     except Exception as e:
         return AllAccountsPortfolioResponse(portfolios=[])
 
+def post_order(
+    instrument_id: str,
+    quantity: int,
+    direction: str,
+    account_id: str,
+    order_type: str,
+    price: Optional[float] = None,
+    order_id: Optional[str] = None
+) -> dict:
+    """
+    Place a new order using the Tinkoff Invest API. Uses instrument_id (uid not figi), quantity (lots), price (if limit), direction ('BUY' or 'SELL'), account_id, order_type ('LIMIT' or 'MARKET'), and optional order_id.
+    Returns order status and details as a dict.
+    """
+    try:
+        with Client(TOKEN) as client:
+            # Map direction and order_type to correct enum values
+            direction_map = {
+                'BUY': OrderDirection.ORDER_DIRECTION_BUY,
+                'SELL': OrderDirection.ORDER_DIRECTION_SELL
+            }
+            order_type_map = {
+                'LIMIT': OrderType.ORDER_TYPE_LIMIT,
+                'MARKET': OrderType.ORDER_TYPE_MARKET
+            }
+            direction_enum = direction_map[direction.upper()]
+            order_type_enum = order_type_map[order_type.upper()]
+            price_quotation = None
+            if price is not None:
+                units = int(price)
+                nano = int(round((price - units) * 1e9))
+                price_quotation = Quotation(units=units, nano=nano)
+            response = client.orders.post_order(
+                instrument_id=instrument_id,
+                quantity=quantity,
+                direction=direction_enum,
+                account_id=account_id,
+                order_type=order_type_enum,
+                price=price_quotation,
+                order_id=order_id or str(uuid.uuid4())
+            )
+            # Convert response to dict for agent output
+            return {
+                'order_id': getattr(response, 'order_id', ''),
+                'execution_report_status': getattr(response, 'execution_report_status', ''),
+                'lots_requested': getattr(response, 'lots_requested', 0),
+                'lots_executed': getattr(response, 'lots_executed', 0),
+                'initial_order_price': quotation_to_float(getattr(response, 'initial_order_price', None)),
+                'executed_order_price': quotation_to_float(getattr(response, 'executed_order_price', None)),
+                'total_order_amount': quotation_to_float(getattr(response, 'total_order_amount', None)),
+                'message': getattr(response, 'message', None)
+            }
+    except Exception as e:
+        return {
+            'order_id': '',
+            'execution_report_status': 'ERROR',
+            'lots_requested': quantity,
+            'lots_executed': 0,
+            'message': str(e)
+        }
+
 model = init_chat_model(
     "openai:gpt-4.1",
     temperature=0
@@ -454,6 +515,7 @@ system_prompt = (
     "- Main recommended strategy: name, rationale, option details (ticker, strike, expiry, type, premium, contract size (lot)), number of contracts, total cost (show calculation), breakeven prices, max loss, and why this trade is suitable now."
     "- Two alternative strategies: one more aggressive (higher risk/higher reward), and one more conservative (lower risk/lower reward or longer-term). For each, provide the same details and explain the rationale and trade-offs."
     "Use clear section headers and bullet points for readability. All numbers must be shown with units (e.g., rubles, contracts, days). Do NOT use tables in your output."
+    "If the user asks to buy instruments, use the post_order tool to place the order. For limit orders, suggest a minimal price that will ensure instant execution (for example, use the current best ask price or slightly higher)."
 
     "Ask clarifying questions only if needed (e.g., missing data or ambiguous results). "
     "Your responses must be professional, analytical, and actionable, with clear justifications using real data and calculations."
@@ -464,7 +526,7 @@ checkpointer = InMemorySaver()
 
 agent = create_react_agent(
     model=model,
-    tools=[get_share, get_share_options, get_asset_fundamentals, get_candles, get_portfolio],
+    tools=[get_share, get_share_options, get_asset_fundamentals, get_candles, get_portfolio, post_order],
     prompt=system_prompt,
     checkpointer=checkpointer
 )
@@ -493,24 +555,34 @@ def print_conversation(response):
             break
 
 if __name__ == "__main__":
-    # response = agent.invoke(
-    #     {"messages": [{"role": "user", "content": "what are the best options for SBER to buy today?"}]}
-    # )
-    # print_conversation(response)
-
     # Example: get daily candles for SBER for the last 30 days
     # from datetime import datetime, timedelta, timezone
     # instrument_id = "962e2a95-02a9-4171-abd7-aa198dbe643a"  # GAZP uuid
     # to = datetime.now(timezone.utc)
     # from_ = to - timedelta(days=30)
     
-    # res = get_portfolio()
-    # print(res)
+    # Get instrument_id for FEES
+    lkoh_info = get_share("AFKS")
+    instrument_id = lkoh_info.uid
 
+    # Get first account_id
+    accounts = get_accounts()
+    account_id = accounts.accounts[0].id
+
+    # Post a limit order to buy 1 lot at 0.01 rubles
+    res = post_order(
+        instrument_id=instrument_id,
+        quantity=1,# of lots
+        direction="BUY",
+        account_id=account_id,
+        order_type="LIMIT",
+        price=13,
+    )
+    print(res)
 
 
     # Uncomment to run the agent example:
-    response = agent.invoke(
-        {"messages": [{"role": "user", "content": "what are the best options for GAZP to buy today?"}]}
-    )
-    print_conversation(response)
+    # response = agent.invoke(
+    #     {"messages": [{"role": "user", "content": "what are the best options for GAZP to buy today?"}]}
+    # )
+    # print_conversation(response)
