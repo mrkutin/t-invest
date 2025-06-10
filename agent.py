@@ -37,13 +37,13 @@ class OptionInfo(BaseModel):
 class ShareOptionsResponse(BaseModel):
     options: List[OptionInfo]
 
-# class OrderBookEntry(BaseModel):
-#     price: float
-#     quantity: int
+class OrderBookEntry(BaseModel):
+    price: float
+    quantity: int
 
-# class OrderBookResponse(BaseModel):
-#     asks: List[OrderBookEntry]
-#     bids: List[OrderBookEntry]
+class OrderBookResponse(BaseModel):
+    asks: list[OrderBookEntry]
+    bids: list[OrderBookEntry]
 
 class ShareInfo(BaseModel):
     name: str
@@ -149,7 +149,7 @@ class PortfolioResponse(BaseModel):
 class AllAccountsPortfolioResponse(BaseModel):
     portfolios: list[PortfolioResponse]
 
-def get_order_book(instrument_id: str, depth: int = 1) -> dict:
+def get_order_book(instrument_id: str, depth: int = 1) -> OrderBookResponse:
     """Get the order book for a given instrument_id (returns asks and bids with price and quantity, using proper types)."""
     try:
         with Client(TOKEN) as client:
@@ -158,16 +158,18 @@ def get_order_book(instrument_id: str, depth: int = 1) -> dict:
                 instrument_id=instrument_id, depth=depth
             )
             asks = [
-                {"price": quotation_to_float(ask.price), "quantity": ask.quantity}
+                OrderBookEntry(price=quotation_to_float(ask.price), quantity=ask.quantity)
                 for ask in ob.asks
             ]
             bids = [
-                {"price": quotation_to_float(bid.price), "quantity": bid.quantity}
+                OrderBookEntry(price=quotation_to_float(bid.price), quantity=bid.quantity)
                 for bid in ob.bids
             ]
-            return {"asks": asks, "bids": bids}
+            return OrderBookResponse(asks=asks, bids=bids)
     except Exception as e:
-        return {"error": str(e)}
+        # Return an empty order book with error info in a custom field (not in the model)
+        # or raise, depending on your error handling policy
+        raise
 
 def is_option_eligible(option, spot_price, today):
     # Convert expiration date to datetime
@@ -256,9 +258,9 @@ def get_share(ticker: str) -> ShareInfo:
                 class_code="TQBR"
             ).instrument
             ob = get_order_book(share.uid, depth=1)
-            spot_price = ob['asks'][0]['price'] if ob['asks'] else None
-            best_ask = ob['asks'][0]['price'] if ob['asks'] else None
-            best_bid = ob['bids'][0]['price'] if ob['bids'] else None
+            spot_price = ob.asks[0].price if ob.asks else None
+            best_ask = ob.asks[0].price if ob.asks else None
+            best_bid = ob.bids[0].price if ob.bids else None
             return ShareInfo(
                 name=share.name,
                 ticker=share.ticker,
