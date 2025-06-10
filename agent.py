@@ -4,7 +4,10 @@ from langchain.chat_models import init_chat_model
 from langgraph.checkpoint.memory import InMemorySaver
 
 from tinkoff.invest import Client, OptionDirection
-from tinkoff.invest.schemas import InstrumentIdType, GetAssetFundamentalsRequest, CandleInterval, PostOrderRequest, OrderDirection, OrderType, Quotation
+from tinkoff.invest.schemas import (
+    InstrumentIdType, GetAssetFundamentalsRequest, CandleInterval, PostOrderRequest, OrderDirection, OrderType, Quotation,
+    GetOrderBookRequest, GetOrderBookResponse, Order
+)
 import os
 from datetime import datetime, timedelta, timezone
 from typing import List, Optional, Any
@@ -34,13 +37,13 @@ class OptionInfo(BaseModel):
 class ShareOptionsResponse(BaseModel):
     options: List[OptionInfo]
 
-class OrderBookEntry(BaseModel):
-    price: float
-    quantity: int
+# class OrderBookEntry(BaseModel):
+#     price: float
+#     quantity: int
 
-class OrderBookResponse(BaseModel):
-    asks: List[OrderBookEntry]
-    bids: List[OrderBookEntry]
+# class OrderBookResponse(BaseModel):
+#     asks: List[OrderBookEntry]
+#     bids: List[OrderBookEntry]
 
 class ShareInfo(BaseModel):
     name: str
@@ -146,20 +149,23 @@ class PortfolioResponse(BaseModel):
 class AllAccountsPortfolioResponse(BaseModel):
     portfolios: list[PortfolioResponse]
 
-def get_order_book(instrument_id: str, depth: int = 1) -> OrderBookResponse:
-    """Get the order book for a given instrument_id (returns asks and bids with price and quantity)."""
+def get_order_book(instrument_id: str, depth: int = 1) -> dict:
+    """Get the order book for a given instrument_id (returns asks and bids with price and quantity, using proper types)."""
     try:
         with Client(TOKEN) as client:
-            ob = client.market_data.get_order_book(instrument_id=instrument_id, depth=depth)
+            request = GetOrderBookRequest(instrument_id=instrument_id, depth=depth)
+            ob: GetOrderBookResponse = client.market_data.get_order_book(
+                instrument_id=instrument_id, depth=depth
+            )
             asks = [
-                OrderBookEntry(price=quotation_to_float(ask.price), quantity=ask.quantity)
+                {"price": quotation_to_float(ask.price), "quantity": ask.quantity}
                 for ask in ob.asks
             ]
             bids = [
-                OrderBookEntry(price=quotation_to_float(bid.price), quantity=bid.quantity)
+                {"price": quotation_to_float(bid.price), "quantity": bid.quantity}
                 for bid in ob.bids
             ]
-            return OrderBookResponse(asks=asks, bids=bids)
+            return {"asks": asks, "bids": bids}
     except Exception as e:
         return {"error": str(e)}
 
@@ -250,9 +256,9 @@ def get_share(ticker: str) -> ShareInfo:
                 class_code="TQBR"
             ).instrument
             ob = get_order_book(share.uid, depth=1)
-            spot_price = ob.asks[0].price if ob.asks else None
-            best_ask = ob.asks[0].price if ob.asks else None
-            best_bid = ob.bids[0].price if ob.bids else None
+            spot_price = ob['asks'][0]['price'] if ob['asks'] else None
+            best_ask = ob['asks'][0]['price'] if ob['asks'] else None
+            best_bid = ob['bids'][0]['price'] if ob['bids'] else None
             return ShareInfo(
                 name=share.name,
                 ticker=share.ticker,
@@ -561,24 +567,9 @@ if __name__ == "__main__":
     # to = datetime.now(timezone.utc)
     # from_ = to - timedelta(days=30)
     
-    # Get instrument_id for FEES
-    lkoh_info = get_share("AFKS")
-    instrument_id = lkoh_info.uid
-
-    # Get first account_id
-    accounts = get_accounts()
-    account_id = accounts.accounts[0].id
-
-    # Post a limit order to buy 1 lot at 0.01 rubles
-    res = post_order(
-        instrument_id=instrument_id,
-        quantity=1,# of lots
-        direction="BUY",
-        account_id=account_id,
-        order_type="LIMIT",
-        price=13,
-    )
+    res = get_share("GAZP")
     print(res)
+
 
 
     # Uncomment to run the agent example:
