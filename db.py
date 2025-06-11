@@ -26,19 +26,20 @@ if QDRANT_COLLECTION_NAME not in [c.name for c in qdrant.get_collections().colle
         vectors_config=models.VectorParams(size=vector_size, distance=models.Distance.COSINE)
     )
 
-def add_document(collection_name: str, doc_id: str, text: str, source: str = "manual"):
-    # Use Qdrant's built-in embedding via models.Document
+def add_document(text: str):
+    doc_id = str(uuid.uuid4())
     qdrant.upload_collection(
-        collection_name=collection_name,
+        collection_name=QDRANT_COLLECTION_NAME,
         vectors=[models.Document(text=text, model=MODEL_NAME)],
-        payload=[{"document": text, "source": source}],
+        payload=[{"document": text}],
         ids=[doc_id],
     )
+    return doc_id
 
-def search_similar(collection_name: str, query: str, top_k: int = 5):
+def search_similar(query: str, top_k: int = 5):
     # Use Qdrant's built-in embedding for the query
     search_result = qdrant.query_points(
-        collection_name=collection_name,
+        collection_name=QDRANT_COLLECTION_NAME,
         query=models.Document(text=query, model=MODEL_NAME),
         limit=top_k
     ).points
@@ -47,21 +48,21 @@ def search_similar(collection_name: str, query: str, top_k: int = 5):
 if __name__ == "__main__":
     # Example documents with valid UUIDs as IDs
     docs = [
-        (str(uuid.uuid4()), "Options trading strategies for volatile markets."),
-        (str(uuid.uuid4()), "How to hedge a stock portfolio using put options."),
-        (str(uuid.uuid4()), "The basics of call and put options explained."),
-        (str(uuid.uuid4()), "Advanced spread strategies for experienced traders."),
-        (str(uuid.uuid4()), "Understanding implied volatility in options pricing.")
+        "Options trading strategies for volatile markets.",
+        "How to hedge a stock portfolio using put options.",
+        "The basics of call and put options explained.",
+        "Advanced spread strategies for experienced traders.",
+        "Understanding implied volatility in options pricing."
     ]
 
     # Add documents
-    for doc_id, text in docs:
-        # add_document(QDRANT_COLLECTION_NAME, doc_id, text)
-        print(f"Added document {doc_id}: {text}")
+    for text in docs:
+        doc_id = add_document(text)
+        print(f"Added document: {text}")
 
     # Test similarity search
     query = "What is the best way to protect my stocks with options?"
     print(f"\nSearching for documents similar to: '{query}'\n")
-    results = search_similar(QDRANT_COLLECTION_NAME, query, top_k=3)
+    results = search_similar(query, top_k=3)
     for i, res in enumerate(results, 1):
         print(f"Result {i}: {res['document']}") 
