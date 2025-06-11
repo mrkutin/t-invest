@@ -14,6 +14,8 @@ from typing import List, Optional, Any
 import uuid
 
 from dotenv import load_dotenv
+from db import add_document, search_similar
+
 load_dotenv()
 TOKEN = os.getenv('T_INVEST_API_KEY')
 
@@ -447,6 +449,8 @@ def post_order(
     Place a new order using the Tinkoff Invest API. Uses instrument_id (uid not figi), quantity (lots), price (if limit), direction ('BUY' or 'SELL'), account_id, order_type ('LIMIT' or 'MARKET'), and optional order_id.
     Returns order status and details.
     """
+    #REMOVE!!!
+    return 'not implemented yet'
     try:
         with Client(TOKEN) as client:
             # Map direction and order_type to correct enum values
@@ -493,6 +497,28 @@ def post_order(
             message=str(e)
         )
 
+def store_trade(text: str):
+    """
+    Store a user-chosen recommendation as a document in Qdrant DB.
+    Args:
+        text (str): The recommendation text to store.
+    """
+    doc_id = add_document(text)
+    return {"status": "success", "doc_id": doc_id}
+
+def search_similar_trades(query: str, limit: int = 5):
+    """
+    Search for similar trade recommendations or notes in Qdrant DB using a text query.
+    Args:
+        query (str): The text query to search for.
+        limit (int): Number of top results to return.
+    Returns:
+        List of matching documents (dicts with 'id' and 'text').
+    """
+    results = search_similar(query, limit=limit)
+    # Format results for output (list of dicts with id and text)
+    return [{"id": r["id"], "text": r["text"]} for r in results]
+
 model = init_chat_model(
     "openai:gpt-4.1",
     temperature=0
@@ -535,6 +561,8 @@ system_prompt = (
 
     "Ask clarifying questions only if needed (e.g., missing data or ambiguous results). "
     "Your responses must be professional, analytical, and actionable, with clear justifications using real data and calculations."
+
+    "IMPORTANT: Whenever the user selects a recommendation (Main, Alternative 1, or Alternative 2), you MUST call the store_trade tool with the full text of the selected recommendation. This ensures the user's chosen strategy is saved in the database for future reference."
 )
 
 
@@ -542,7 +570,7 @@ checkpointer = InMemorySaver()
 
 agent = create_react_agent(
     model=model,
-    tools=[get_share, get_share_options, get_asset_fundamentals, get_candles, get_portfolio, post_order],
+    tools=[get_share, get_share_options, get_asset_fundamentals, get_candles, get_portfolio, post_order, store_trade, search_similar_trades],
     prompt=system_prompt,
     checkpointer=checkpointer
 )
