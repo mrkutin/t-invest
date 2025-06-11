@@ -11,7 +11,6 @@ from tinkoff.invest.schemas import (
 import os
 from datetime import datetime, timedelta, timezone
 from typing import List, Optional, Any
-import json
 import uuid
 
 from dotenv import load_dotenv
