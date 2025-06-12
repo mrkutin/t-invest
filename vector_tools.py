@@ -2,6 +2,7 @@ from qdrant_client import QdrantClient, models
 from fastembed import TextEmbedding
 import os
 import uuid
+import datetime
 
 QDRANT_HOST = os.getenv('QDRANT_HOST', 'localhost')
 QDRANT_GRPC_PORT = int(os.getenv('QDRANT_GRPC_PORT', 6334))
@@ -18,10 +19,10 @@ qdrant = QdrantClient(
     check_compatibility=False
 )
 
-res = qdrant.create_payload_index(
+qdrant.create_payload_index(
     collection_name=QDRANT_COLLECTION_NAME,
-    field_name="evaluated",
-    field_schema="bool",
+    field_name="expiration_date",
+    field_schema="datetime",
 )
 
 # Ensure collection exists with correct vector size and distance
@@ -32,15 +33,24 @@ if QDRANT_COLLECTION_NAME not in [c.name for c in qdrant.get_collections().colle
         vectors_config=models.VectorParams(size=vector_size, distance=models.Distance.COSINE)
     )
 
-def get_not_evaluated_trades(limit: int = 10000):
+def get_active_unevaluated_trades(expiration_date: datetime.date, limit: int = 10000):
     """
-    Retrieve all trades from the collection where payload['evaluated'] is not True.
+    Retrieve all trades from the collection where:
+      - payload['evaluated'] is not True
+      - payload['expiration_date'] == expiration_date
     Args:
+        expiration_date (datetime.date): Only include trades expiring on this exact date.
         limit (int): Maximum number of trades to return.
     Returns:
-        List of dicts with 'id' and 'payload' for not evaluated trades.
+        List of dicts with 'id' and 'payload' for matching trades.
     """
     filter_condition = models.Filter(
+        must=[
+            models.FieldCondition(
+                key="expiration_date",
+                match=models.MatchValue(value=expiration_date.isoformat())
+            )
+        ],
         must_not=[
             models.FieldCondition(
                 key="evaluated",
@@ -53,22 +63,27 @@ def get_not_evaluated_trades(limit: int = 10000):
         scroll_filter=filter_condition,
         limit=limit
     )[0]
-    not_evaluated_trades = [
+    active_unevaluated_trades = [
         {"id": point.id, "payload": point.payload} for point in all_points
     ]
-    return not_evaluated_trades
+    return active_unevaluated_trades
 
-def store_trade(text: str):
+def store_trade(text: str, expiration_date: datetime.date, share_ticker: str):
     """
     Store a user-chosen recommendation as a document in Qdrant DB.
     Args:
         text (str): The recommendation text to store.
+        expiration_date (datetime.date): The expiration date for the trade.
+        share_ticker (str): The share ticker symbol for the trade.
+    Returns:
+        dict: Status and document ID.
     """
     doc_id = str(uuid.uuid4())
+    payload = {"document": text, "expiration_date": expiration_date.isoformat(), "share_ticker": share_ticker}
     qdrant.upload_collection(
         collection_name=QDRANT_COLLECTION_NAME,
         vectors=[models.Document(text=text, model=MODEL_NAME)],
-        payload=[{"document": text}],
+        payload=[payload],
         ids=[doc_id],
     )
     return {"status": "success", "doc_id": doc_id}
@@ -91,7 +106,31 @@ def search_similar_trades(query: str, limit: int = 5):
     # Format results for output (list of dicts with id and text)
     return [{"id": r["id"], "text": r.get("document", "")} for r in results]
 
+def update_trade_evaluation(trade_id: str, was_profitable: bool, roi: float, pnl: float):
+    """
+    Update a trade with evaluation results.
+    Args:
+        trade_id (str): The Qdrant point ID of the trade.
+        was_profitable (bool): Whether the trade was profitable.
+        roi (float): Return on investment (positive if profitable, negative if loss).
+        pnl (float): Profit and loss (positive if profitable, negative if loss).
+    Returns:
+        dict: Status of the update.
+    """
+    qdrant.set_payload(
+        collection_name=QDRANT_COLLECTION_NAME,
+        payload={
+            "evaluated": True,
+            "was_profitable": was_profitable,
+            "ROI": roi,
+            "PNL": pnl
+        },
+        points=[trade_id]
+    )
+    return {"status": "success", "trade_id": trade_id}
 
 if __name__ == "__main__":
-    res = get_not_evaluated_trades()
+    import datetime
+    expiration_date = datetime.date.fromisoformat("2025-06-18")
+    res = get_active_unevaluated_trades(expiration_date)
     print(res)

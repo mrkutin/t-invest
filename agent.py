@@ -45,7 +45,7 @@ system_prompt = (
     "Step 5. For the selected strategy, simulate breakeven points and profit/loss profile using the option premiums. If appropriate, simulate expected value using Monte Carlo price paths or historical return distributions. Ensure the number of contracts fits within the user's budget (premium × lot × quantity ≤ 5000 rubles). "
 
     "Step 6. Output a professional, structured recommendation including:"
-    "- Main recommended strategy: name, rationale, option details (ticker, strike, expiry, type, premium, contract size (lot)), number of contracts, total cost (show calculation), breakeven prices, max loss, and why this trade is suitable now."
+    "- Main recommended strategy: name, rationale, option(s) details (ticker, strike, expiry, type, premium, contract size (lot)), number of contracts, total cost (show calculation), breakeven prices, max loss, and why this trade is suitable now."
     "- Two alternative strategies: one more aggressive (higher risk/higher reward), and one more conservative (lower risk/lower reward or longer-term). For each, provide the same details and explain the rationale and trade-offs."
     "Use clear section headers and bullet points for readability. All numbers must be shown with units (e.g., rubles, contracts, days). Do NOT use tables in your output."
     "If the user asks to buy instruments, use the post_order tool to place the order. For limit orders, suggest a minimal price that will ensure instant execution (for example, use the current best ask price or slightly higher)."
@@ -53,7 +53,7 @@ system_prompt = (
     "Ask clarifying questions only if needed (e.g., missing data or ambiguous results). "
     "Your responses must be professional, analytical, and actionable, with clear justifications using real data and calculations."
 
-    "IMPORTANT: Whenever the user selects a recommendation (Main, Alternative 1, or Alternative 2), you MUST call the store_trade tool with the full text of the selected recommendation. This ensures the user's chosen strategy is saved in the database for future reference."
+    "IMPORTANT: Whenever the user selects a recommendation (Main, Alternative 1, or Alternative 2), you MUST call the store_trade tool with the full text of the selected recommendation, the option expiration date, and the share ticker. This ensures the user's chosen strategy is saved in the database for future reference."
 )
 
 checkpointer = InMemorySaver()  
