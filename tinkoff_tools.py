@@ -446,7 +446,7 @@ def post_order(
     Returns order status and details.
     """
     #REMOVE!!!
-    return 'not implemented yet'
+    # return 'not implemented yet'
     try:
         with Client(TOKEN) as client:
             # Map direction and order_type to correct enum values
