@@ -19,12 +19,6 @@ qdrant = QdrantClient(
     check_compatibility=False
 )
 
-qdrant.create_payload_index(
-    collection_name=QDRANT_COLLECTION_NAME,
-    field_name="expiration_date",
-    field_schema="datetime",
-)
-
 # Ensure collection exists with correct vector size and distance
 vector_size = qdrant.get_embedding_size(MODEL_NAME)
 if QDRANT_COLLECTION_NAME not in [c.name for c in qdrant.get_collections().collections]:
@@ -32,6 +26,12 @@ if QDRANT_COLLECTION_NAME not in [c.name for c in qdrant.get_collections().colle
         collection_name=QDRANT_COLLECTION_NAME,
         vectors_config=models.VectorParams(size=vector_size, distance=models.Distance.COSINE)
     )
+
+qdrant.create_payload_index(
+    collection_name=QDRANT_COLLECTION_NAME,
+    field_name="expiration_date",
+    field_schema="datetime",
+)
 
 def get_active_unevaluated_trades(expiration_date: datetime.date, limit: int = 10000):
     """
